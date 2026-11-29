@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Hearth" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#e7edea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0b161d" media="(prefers-color-scheme: dark)" />
+<meta name="description" content="Two ledgers, one house: an all-in-one household finance planner for two." />
+<title>Hearth</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Hearth%20%E2%80%94%20Household%20Finance%22%2C%22short_name%22%3A%22Hearth%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b161d%22%2C%22theme_color%22%3A%22%230e2230%22%7D" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e2230'/%3E%3Cpath d='M8 15.2 16 8.5l8 6.7V24a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 8 24V15.2Z' fill='none' stroke='%237fb8ab' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M16 20.4c1.7-1.5 2.5-2.6 2.5-3.8 0-.95-.75-1.6-1.6-1.6-.5 0-1 .3-1.25.85-.3-.55-.75-.85-1.25-.85-.85 0-1.6.65-1.6 1.6 0 1.2.8 2.3 2.5 3.8Z' fill='%23d99a2b'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("hearth-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root {
+    /* Ledger at dusk: pale eucalyptus ground, deep petrol ink, brass lamplight. */
+    color-scheme: light;
+    --ground: #e7edea;
+    --ground-deep: #d9e3df;
+    --card: #ffffff;
+    --detail: #f5f8f7;
+    --field: #edf2f0;
+    --field-hover: #e2eae7;
+    --seg-track: #dfe7e4;
+    --seg-on: #ffffff;
+    --ink: #0e2230;
+    --ink-2: #3d5563;
+    --ink-3: #536b78;
+    --hair: #c9d8d2;
+    --hair-soft: #e0e8e5;
+    --solid: #0e2230;
+    --on-solid: #f2f7f5;
+    --focus: #0a6a7c;
+    --focus-ring: rgba(10, 106, 124, 0.2);
+
+    --brass: #b5771a;
+    --brass-ink: #7a500e;
+    --brass-soft: #fbf1dd;
+    --brass-line: #ead2a4;
+    --jade: #0c6d4b;
+    --jade-deep: #084d35;
+    --coral: #b3352f;
+    --coral-deep: #8a2420;
+    --pos: #0c6d4b;
+    --neg: #b3352f;
+    --neg-soft: #fae7e4;
+
+    --you: #0a6a7c;
+    --you-solid: #0a6a7c;
+    --you-soft: #e2f0f2;
+    --partner: #8a3a68;
+    --partner-solid: #8a3a68;
+    --partner-soft: #f7e8f0;
+    --shared: #55707d;
+    --shared-solid: #55707d;
+    --shared-soft: #e5edf0;
+    --future: #8c5a14;
+    --future-solid: #9e6718;
+
+    --on-dark: #f4f9f7;
+    --on-dark-dim: #cfe3dc;
+    --mark-bg: #0e2230;
+    --shadow: 14, 34, 48;
+    --card-shadow: 0 1px 2px rgba(14, 34, 48, 0.05), 0 4px 16px -8px rgba(14, 34, 48, 0.22);
+    --toast-accent: #f3c46b;
+
+    --r-lg: 18px;
+    --r-md: 14px;
+    --r-sm: 9px;
+
+    --display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --body: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #0b161d;
+      --ground-deep: #15252e;
+      --card: #11202a;
+      --detail: #152733;
+      --field: #1a2e39;
+      --field-hover: #223a47;
+      --seg-track: #0c1a21;
+      --seg-on: #29485a;
+      --ink: #e4eeea;
+      --ink-2: #a8bec2;
+      --ink-3: #87a1a9;
+      --hair: #26414d;
+      --hair-soft: #1b313c;
+      --solid: #e4eeea;
+      --on-solid: #0b161d;
+      --focus: #5cc6d8;
+      --focus-ring: rgba(92, 198, 216, 0.25);
+      --brass: #e2a650;
+      --brass-ink: #f1c47e;
+      --brass-soft: #241e14;
+      --brass-line: #4a3a1f;
+      --jade: #0e7050;
+      --jade-deep: #084632;
+      --coral: #a3372f;
+      --coral-deep: #6f1f1b;
+      --pos: #57cf9f;
+      --neg: #f4938a;
+      --neg-soft: #3b201e;
+      --you: #5cc6d8;
+      --you-solid: #0c6c7f;
+      --you-soft: #10313a;
+      --partner: #e19bc5;
+      --partner-solid: #8c3c6a;
+      --partner-soft: #35202d;
+      --shared: #9ab2bc;
+      --shared-solid: #4b6573;
+      --shared-soft: #1c2f38;
+      --future: #e2a650;
+      --future-solid: #8c5a14;
+      --mark-bg: #173645;
+      --shadow: 0, 0, 0;
+      --card-shadow: inset 0 0 0 1px #1b323d, 0 8px 20px -12px rgba(0, 0, 0, 0.7);
+      --toast-accent: #8a5a12;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0b161d;
+    --ground-deep: #15252e;
+    --card: #11202a;
+    --detail: #152733;
+    --field: #1a2e39;
+    --field-hover: #223a47;
+    --seg-track: #0c1a21;
+    --seg-on: #29485a;
+    --ink: #e4eeea;
+    --ink-2: #a8bec2;
+    --ink-3: #87a1a9;
+    --hair: #26414d;
+    --hair-soft: #1b313c;
+    --solid: #e4eeea;
+    --on-solid: #0b161d;
+    --focus: #5cc6d8;
+    --focus-ring: rgba(92, 198, 216, 0.25);
+    --brass: #e2a650;
+    --brass-ink: #f1c47e;
+    --brass-soft: #241e14;
+    --brass-line: #4a3a1f;
+    --jade: #0e7050;
+    --jade-deep: #084632;
+    --coral: #a3372f;
+    --coral-deep: #6f1f1b;
+    --pos: #57cf9f;
+    --neg: #f4938a;
+    --neg-soft: #3b201e;
+    --you: #5cc6d8;
+    --you-solid: #0c6c7f;
+    --you-soft: #10313a;
+    --partner: #e19bc5;
+    --partner-solid: #8c3c6a;
+    --partner-soft: #35202d;
+    --shared: #9ab2bc;
+    --shared-solid: #4b6573;
+    --shared-soft: #1c2f38;
+    --future: #e2a650;
+    --future-solid: #8c5a14;
+    --mark-bg: #173645;
+    --shadow: 0, 0, 0;
+    --card-shadow: inset 0 0 0 1px #1b323d, 0 8px 20px -12px rgba(0, 0, 0, 0.7);
+    --toast-accent: #8a5a12;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--ground); }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.45;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overflow-anchor: none;
+  }
+  button, input, select { font: inherit; color: inherit; margin: 0; }
+  button, select, label { touch-action: manipulation; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  input::placeholder { color: var(--ink-3); opacity: 1; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  h2 { font-size: 1.12rem; margin-bottom: 0.75rem; }
+  .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--ink-2); }
+  .subtle { color: var(--ink-3); }
+  .c-pos { color: var(--pos); }
+  .c-neg { color: var(--neg); }
+  .you-ink { color: var(--you); }
+  .partner-ink { color: var(--partner); }
+  .brass-ink { color: var(--brass-ink); }
+  .hint { font-size: 0.85rem; color: var(--ink-2); margin: 0.65rem 0 0; }
+  .hint:empty { display: none; }
+
+  .wrap {
+    max-width: 66rem;
+    margin: 0 auto;
+    padding: 1.4rem 1rem calc(6rem + env(safe-area-inset-bottom));
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  @media (min-width: 640px) {
+    .wrap {
+      padding-left: max(1.5rem, env(safe-area-inset-left));
+      padding-right: max(1.5rem, env(safe-area-inset-right));
+    }
+  }
+
+  /* Banners: What-If Sandbox & Incoming Share Link */
+  .banner {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem;
+    margin-bottom: 1rem; padding: 0.8rem 1rem;
+    border-radius: var(--r-md);
+    background: var(--brass-soft); border: 1.5px solid var(--brass);
+    color: var(--ink); font-size: 0.88rem;
+  }
+  .banner strong { color: var(--brass-ink); }
+  .banner-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .banner .btn { height: 2.15rem; padding: 0 0.85rem; font-size: 0.82rem; }
+
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .brand h1 { font-size: 1.6rem; letter-spacing: -0.03em; line-height: 1.1; }
+  .mark { flex-shrink: 0; }
+  .mark rect { fill: var(--mark-bg); }
+  .lede { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--ink-2); }
+  .top-actions { display: flex; align-items: center; gap: 0.4rem; }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    height: 2.2rem; padding: 0 0.72rem; border-radius: 99px;
+    background: var(--ground-deep); color: var(--ink-2);
+    font-size: 0.8rem; font-weight: 500; flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .pill-btn.active { background: var(--brass); color: #fff; font-weight: 600; }
+  @media (hover: hover) { .pill-btn:not(.active):hover { color: var(--ink); background: var(--field-hover); } }
+
+  /* Sticky nav bar */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    margin: 0 -1rem 1.4rem;
+    padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.5rem;
+    background: var(--ground);
+    background: color-mix(in srgb, var(--ground) 88%, transparent);
+    -webkit-backdrop-filter: saturate(1.3) blur(12px);
+    backdrop-filter: saturate(1.3) blur(12px);
+    border-bottom: 1px solid var(--hair);
+  }
+  @media (min-width: 640px) {
+    .bar { margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+  .tabs { display: flex; gap: 0.25rem; }
+  .tab {
+    flex: 1 1 0; min-width: 0; height: 2.65rem; padding: 0 0.45rem;
+    border-radius: 99px;
+    font-family: var(--display); font-size: 0.9rem; font-weight: 500;
+    color: var(--ink-2);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .tab span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab:active { background: var(--ground-deep); }
+  @media (hover: hover) { .tab:hover:not(.active) { color: var(--ink); background: var(--ground-deep); } }
+  .tab.active { background: var(--solid); color: var(--on-solid); font-weight: 600; }
+  .tab.active.you { background: var(--you-solid); color: #fff; }
+  .tab.active.partner { background: var(--partner-solid); color: #fff; }
+  .tab.active.future { background: var(--future-solid); color: #fff; }
+  .live { margin: 0.4rem 0 0; text-align: center; font-size: 0.84rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .live strong { font-family: var(--display); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+
+  .dash { display: flex; flex-direction: column; gap: 1.9rem; }
+  .dash > .col { display: contents; }
+  @media (min-width: 960px) {
+    .dash { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem 2.75rem; align-items: start; }
+    .dash > .full { grid-column: 1 / -1; }
+    .dash > .col { display: flex; flex-direction: column; gap: 2.1rem; min-width: 0; }
+  }
+
+  /* Hero */
+  .hero, .person-hero { position: relative; overflow: hidden; color: var(--on-dark); text-align: center; }
+  .hero::before, .person-hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(232, 176, 82, 0.2), transparent 55%),
+      repeating-linear-gradient(180deg, transparent 0 27px, rgba(255, 255, 255, 0.05) 27px 28px);
+  }
+  .hero > *, .person-hero > * { position: relative; }
+  .hero.pos, .person-hero.pos { background: linear-gradient(163deg, var(--jade) 0%, var(--jade-deep) 100%); }
+  .hero.neg, .person-hero.neg { background: linear-gradient(163deg, var(--coral) 0%, var(--coral-deep) 100%); }
+  .hero.gold { background: linear-gradient(163deg, #1b3a4b 0%, #0e2230 100%); }
+  .hero {
+    border-radius: var(--r-lg);
+    padding: 1.9rem 1.25rem 1.8rem;
+    box-shadow: 0 12px 30px -16px rgba(var(--shadow), 0.6);
+  }
+  .hero p { margin: 0; }
+  .hero .kicker { font-size: 0.85rem; color: var(--on-dark-dim); margin-bottom: 0.45rem; }
+  .hero .num {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 11vw, 3.5rem);
+    font-weight: 600; letter-spacing: -0.045em; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero .num span { font-size: 1.08rem; color: var(--on-dark-dim); font-weight: 500; letter-spacing: -0.01em; }
+  .hero .sub { font-size: 0.88rem; color: var(--on-dark-dim); margin-top: 0.6rem; }
+  .hero .delta {
+    display: inline-block; margin-top: 0.65rem; padding: 0.25rem 0.7rem; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14); font-size: 0.8rem; font-weight: 600;
+  }
+
+  /* $0 nudge & checklist summary strip */
+  .nudge {
+    background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow);
+    padding: 0.9rem 1rem 1rem; border-left: 4px solid var(--brass);
+  }
+  .nudge p { margin: 0 0 0.65rem; font-size: 0.9rem; color: var(--ink-2); }
+  .nudge strong { color: var(--ink); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    min-height: 2.35rem; padding: 0 0.8rem; border-radius: 99px;
+    background: var(--field); font-size: 0.86rem; font-weight: 500;
+  }
+  .chip:active { background: var(--field-hover); }
+  @media (hover: hover) { .chip:hover { background: var(--field-hover); } }
+  .chips .more { font-size: 0.84rem; color: var(--ink-3); padding: 0 0.3rem; }
+
+  .check-strip {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow);
+    padding: 0.85rem 1rem;
+  }
+  .check-strip .stat { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .check-strip .stat strong { font-family: var(--display); font-size: 1rem; }
+
+  .flow { margin-bottom: 0.85rem; }
+  .flow-head, .cat-head, .share-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.35rem; }
+  .track { height: 12px; border-radius: 99px; background: var(--ground-deep); overflow: hidden; }
+  .track.thin { height: 7px; }
+  .fill { height: 100%; border-radius: 99px; }
+  .fill-in { background: linear-gradient(90deg, var(--jade) 0%, #12946a 100%); }
+  .fill-out { background: linear-gradient(90deg, var(--ink-2) 0%, var(--ink-3) 100%); }
+  .fill-cat { background: linear-gradient(90deg, var(--brass) 0%, #d69a3c 100%); }
+  .fill-goal { background: linear-gradient(90deg, var(--you) 0%, var(--jade) 100%); }
+
+  /* Monthly mix bar */
+  .mix { margin-top: 1.05rem; }
+  .mix-bar { display: flex; gap: 2px; height: 9px; border-radius: 99px; overflow: hidden; background: var(--ground-deep); margin-bottom: 0.5rem; }
+  .mix-bar span { display: block; flex-basis: 0; min-width: 3px; }
+  .mix-hh { background: var(--ink-2); }
+  .mix-per { background: var(--brass); }
+  .mix-sub { background: var(--partner); }
+  .mix-sav { background: var(--jade); }
+  .mix-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: 0.78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .mix-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .mix-dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
+
+  .share { margin-bottom: 0.9rem; }
+  .share-legend { font-size: 0.78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .share-legend .sep { margin: 0 0.35rem; color: var(--ink-3); }
+  .share-track { display: flex; gap: 2px; height: 12px; border-radius: 99px; overflow: hidden; background: var(--ground-deep); }
+  .share-track span { display: block; flex-basis: 0; min-width: 4px; }
+  .share-track .s-you { background: var(--you); }
+  .share-track .s-partner { background: var(--partner); }
+
+  /* Person cards */
+  .people { display: flex; flex-direction: column; gap: 0.7rem; }
+  .person-card {
+    display: block; width: 100%; text-align: left;
+    background: var(--card);
+    border-left: 4px solid var(--shared);
+    border-radius: var(--r-sm);
+    padding: 0.95rem 1rem;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.12s ease;
+  }
+  .person-card.you { border-left-color: var(--you); }
+  .person-card.partner { border-left-color: var(--partner); }
+  .person-card:active { transform: scale(0.99); }
+  .name-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
+  .name-row strong {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: var(--display); font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em;
+  }
+  .go { color: var(--ink-3); flex-shrink: 0; transition: transform 0.15s ease, color 0.15s ease; }
+  @media (hover: hover) { .person-card:hover .go { transform: translateX(2px); color: var(--ink-2); } }
+  .mini { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .mini > span:nth-child(odd) { color: var(--ink-2); }
+  .mini > span:nth-child(even) { text-align: right; }
+  .mini > span.sub { font-size: 0.78rem; color: var(--ink-3); padding-bottom: 0.3rem; }
+  .mini > span.sub:nth-child(odd) { padding-left: 0.75rem; border-left: 2px solid var(--hair); }
+  .mini > span.net { font-weight: 600; }
+
+  .dot { width: 9px; height: 9px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+  .dot-you { background: var(--you); }
+  .dot-partner { background: var(--partner); }
+  .dot-shared { background: var(--shared); }
+
+  /* Fair split */
+  .settle { margin-top: 1.2rem; background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow); padding: 1rem 1.1rem; }
+  .settle-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+  .settle h3 { font-size: 1rem; }
+  .custom-split {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin: 0 0 0.85rem; padding: 0.6rem 0.75rem;
+    border-radius: var(--r-sm); background: var(--detail);
+    font-size: 0.82rem; font-variant-numeric: tabular-nums;
+  }
+  .custom-split input[type="range"] { flex: 1; accent-color: var(--focus); cursor: pointer; }
+  .settle-k { margin: 0; font-size: 0.8rem; color: var(--ink-3); }
+  .settle-v {
+    margin: 0.2rem 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.15rem 0.45rem;
+    font-family: var(--display); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25;
+  }
+  .settle-v .arrow { color: var(--ink-3); font-weight: 500; }
+  .settle-v .amt { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .settle-v .amt small { font-size: 0.85rem; color: var(--ink-3); font-weight: 500; letter-spacing: 0; }
+  .settle-explain { margin: 0.35rem 0 0; font-size: 0.84rem; color: var(--ink-2); }
+  .settle-msg { margin: 0; color: var(--ink-2); font-size: 0.92rem; }
+  .settle-after { margin: 0.85rem 0 0; font-size: 0.85rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .settle-after strong { color: var(--ink); font-weight: 600; }
+  .squeeze {
+    margin-top: 0.8rem; padding: 0.65rem 0.8rem; border-radius: var(--r-sm);
+    background: var(--brass-soft); border: 1px solid var(--brass-line);
+    font-size: 0.82rem; color: var(--brass-ink);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .squeeze button {
+    font-weight: 600; text-decoration: underline; text-underline-offset: 2px; color: var(--ink); font-size: 0.82rem;
+  }
+  table.settle-t { width: 100%; margin-top: 0.85rem; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .settle-t th { font-weight: 500; font-size: 0.73rem; color: var(--ink-3); text-align: right; padding: 0 0 0.35rem; }
+  .settle-t td { padding: 0.45rem 0; border-top: 1px solid var(--hair-soft); text-align: right; }
+  .settle-t td:first-child, .settle-t th:first-child { text-align: left; }
+  .settle-t .who-cell { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+  /* Segmented control */
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px; background: var(--seg-track); max-width: 100%; }
+  .seg-b {
+    flex: 1 1 0; min-width: 0; height: 2.35rem; padding: 0 0.72rem;
+    border-radius: 99px; font-size: 0.84rem; font-weight: 500; color: var(--ink-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+  @media (hover: hover) { .seg-b:hover:not(.on) { color: var(--ink); } }
+  .seg-b.on { background: var(--seg-on); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(var(--shadow), 0.2); }
+  .seg-b.on.t-you { background: var(--you-solid); color: #fff; }
+  .seg-b.on.t-partner { background: var(--partner-solid); color: #fff; }
+  .seg-b.on.t-shared { background: var(--shared-solid); color: #fff; }
+  .field .seg, .cad-row .seg { display: flex; width: 100%; }
+  .settle-top .seg { flex-shrink: 0; }
+  .settle-top .seg-b { flex: 0 0 auto; padding: 0 0.62rem; }
+  .field .seg-b { height: 2.5rem; padding: 0 0.5rem; }
+  .cad-row { padding: 0.55rem 0.7rem 0.75rem 1rem; border-bottom: 1px solid var(--hair-soft); }
+  .cad-row .fl { margin-bottom: 0.4rem; }
+  .cad-row .seg-b { height: 2.2rem; padding: 0 0.4rem; font-size: 0.8rem; }
+  @media (max-width: 380px) { .field .seg-b, .cad-row .seg-b { padding: 0 0.25rem; font-size: 0.76rem; } }
+  @media (max-width: 340px) { .field .seg-b, .cad-row .seg-b { flex: 1 1 auto; } }
+
+  /* Interactive category breakdown */
+  .cat-list, .bill-list { list-style: none; margin: 0; padding: 0; }
+  .cat-list { display: flex; flex-direction: column; gap: 0.55rem; }
+  .cat-btn {
+    display: block; width: calc(100% + 1rem); margin: 0 -0.5rem; padding: 0.35rem 0.5rem;
+    border-radius: var(--r-sm); text-align: left;
+  }
+  @media (hover: hover) { .cat-btn:hover { background: var(--ground-deep); } }
+  .cat-head { font-size: 0.9rem; }
+  .cat-head .pct { display: inline-block; min-width: 2.3rem; margin-left: 0.4rem; text-align: right; font-size: 0.75rem; color: var(--ink-3); }
+  .cat-items {
+    list-style: none; margin: 0.25rem 0 0.25rem 0.4rem; padding: 0.2rem 0 0.2rem 0.65rem;
+    border-left: 2px solid var(--hair);
+  }
+  .cat-items button {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
+    width: 100%; padding: 0.35rem 0.4rem; border-radius: 6px; text-align: left; font-size: 0.85rem; color: var(--ink-2);
+  }
+  @media (hover: hover) { .cat-items button:hover { background: var(--ground-deep); color: var(--ink); } }
+
+  .bill-list li { border-bottom: 1px solid var(--hair-soft); }
+  .bill-list li:last-child { border-bottom: 0; }
+  .bill-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+    width: calc(100% + 1rem); margin: 0 -0.5rem; padding: 0.7rem 0.5rem;
+    border-radius: var(--r-sm); text-align: left; font-size: 0.95rem;
+  }
+  .bill-row:active { background: var(--ground-deep); }
+  @media (hover: hover) { .bill-row:hover { background: var(--ground-deep); } }
+  .bill-name { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .bill-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .callouts { display: flex; flex-direction: column; gap: 0.8rem; }
+  .callout { background: var(--brass-soft); border: 1px solid var(--brass-line); border-radius: var(--r-md); padding: 0.95rem 1.1rem; }
+  .callout .k { font-size: 0.78rem; color: var(--brass-ink); margin: 0 0 0.2rem; }
+  .callout .v { font-family: var(--display); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; margin: 0; color: var(--ink); }
+  .callout .hint { color: var(--brass-ink); }
+  .callout.plain { background: var(--card); border-color: transparent; box-shadow: var(--card-shadow); }
+  .callout.plain .k { color: var(--ink-3); }
+  .callout.plain .hint { color: var(--ink-2); }
+
+  table.totals { width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+  table.totals th { font-weight: 500; color: var(--ink-3); font-size: 0.76rem; text-align: right; padding-bottom: 0.5rem; }
+  table.totals th:first-child, table.totals td:first-child { text-align: left; color: var(--ink-2); }
+  table.totals td { padding: 0.6rem 0; }
+  table.totals td:not(:first-child) { text-align: right; }
+  table.totals tr.net td { border-top: 2px solid var(--ink); padding-top: 0.7rem; font-weight: 600; font-size: 1rem; }
+  table.totals tr.net td:first-child { color: var(--ink); }
+
+  /* Person pages & Toolbar */
+  .person { max-width: 40rem; margin: 0 auto; }
+  .name-input {
+    width: 100%; background: transparent; border: 0; border-bottom: 2px solid var(--hair); border-radius: 0;
+    font-family: var(--display); font-size: 1.55rem; font-weight: 600; letter-spacing: -0.03em;
+    padding: 0.35rem 0; outline: none;
+  }
+  .name-input:focus { border-bottom-color: var(--focus); }
+  .section { margin-top: 1.9rem; }
+  .section > h2 { margin-bottom: 0.6rem; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    margin-top: 1.5rem; padding: 0.65rem 0.8rem;
+    background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow);
+  }
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .fchip {
+    height: 2rem; padding: 0 0.68rem; border-radius: 99px;
+    font-size: 0.8rem; font-weight: 500; color: var(--ink-2); background: var(--field);
+  }
+  .fchip.on { background: var(--solid); color: var(--on-solid); font-weight: 600; }
+  .tool-right { display: flex; align-items: center; gap: 0.45rem; }
+  .mini-sel {
+    height: 2rem; padding: 0 0.6rem; border-radius: 99px;
+    border: 1px solid var(--hair); background: var(--field); font-size: 0.8rem; color: var(--ink); cursor: pointer;
+  }
+
+  .list-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .list-head h2 { margin: 0; }
+  .list-sum { margin: 0; text-align: right; font-size: 0.8rem; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; }
+  .list-sum strong { color: var(--ink); font-size: 1rem; font-weight: 600; }
+  .list-sum .yr { display: block; }
+  .list-blurb { margin: 0 0 0.7rem; }
+  .card { background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow); }
+
+  .rows .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 3.45rem; padding: 0.45rem 0.7rem 0.45rem 1rem;
+    border-bottom: 1px solid var(--hair-soft); cursor: text;
+  }
+  .rows .row:last-child { border-bottom: 0; }
+  .rl { min-width: 0; }
+  .rl small { display: block; font-size: 0.76rem; color: var(--ink-3); }
+
+  .money {
+    display: inline-flex; align-items: center; gap: 0.15rem; flex-shrink: 0;
+    height: 2.55rem; padding: 0 0.58rem; border-radius: var(--r-sm);
+    background: var(--field); cursor: text; font-variant-numeric: tabular-nums;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  @media (hover: hover) { .money:hover { background: var(--field-hover); } }
+  .money:focus-within { background: var(--card); box-shadow: 0 0 0 2px var(--focus), 0 0 0 5px var(--focus-ring); }
+  .money .affix { color: var(--ink-3); font-size: 0.88rem; }
+  .money .per { color: var(--ink-3); font-size: 0.8rem; min-width: 1.65rem; padding-left: 0.1rem; }
+  .money input {
+    width: 5.5rem; border: 0; background: transparent; padding: 0; outline: none;
+    text-align: right; font-weight: 500; font-variant-numeric: tabular-nums;
+  }
+  .money input:focus-visible { outline: none; }
+  .rows .money input { width: 5.2rem; }
+  .money input.long { font-size: 0.86rem; }
+
+  ul.items { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+  .item { border-bottom: 1px solid var(--hair-soft); scroll-margin-top: 8rem; scroll-margin-bottom: 5rem; }
+  .item.open { background: var(--detail); }
+  .item.paid .item-name { text-decoration: line-through; color: var(--ink-3); }
+  .item-line { display: flex; align-items: stretch; gap: 0.4rem; min-height: 3.6rem; padding-right: 0.7rem; }
+  .item-line .money { align-self: center; }
+  .paid-btn {
+    align-self: center; margin-left: 0.75rem;
+    width: 1.55rem; height: 1.55rem; border-radius: 6px; flex-shrink: 0;
+    border: 2px solid var(--hair); background: var(--card);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .paid-btn.on { background: var(--jade); border-color: var(--jade); }
+  .item-head {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 0.6rem 0 0.6rem 1rem; text-align: left;
+  }
+  .paid-btn + .item-head { padding-left: 0.35rem; }
+  .item-head:focus-visible { outline-offset: -3px; border-radius: var(--r-sm); }
+  .item-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-name.blank { color: var(--ink-3); font-style: italic; font-weight: 400; }
+  .item-meta { margin-top: 0.1rem; font-size: 0.8rem; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-meta:empty { display: none; }
+  .item-detail { padding: 0.1rem 1rem 1rem; }
+  .item-detail[hidden] { display: none; }
+
+  .field { margin-top: 0.85rem; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  @media (max-width: 440px) { .field-row { grid-template-columns: 1fr; } }
+  .fl { display: block; font-size: 0.78rem; font-weight: 500; color: var(--ink-3); margin-bottom: 0.35rem; }
+  .text-in, .sel {
+    width: 100%; height: 2.7rem; padding: 0 0.8rem;
+    border: 1px solid var(--hair); border-radius: var(--r-sm); background: var(--card);
+    font-size: 0.96rem; outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .text-in:focus, .sel:focus { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus-ring); }
+  .sel { -webkit-appearance: none; appearance: none; padding-right: 2.4rem; cursor: pointer; }
+  .sel-wrap { position: relative; display: block; }
+  .sel-wrap::after {
+    content: ""; position: absolute; right: 1rem; top: 50%; width: 7px; height: 7px;
+    border-right: 1.75px solid var(--ink-3); border-bottom: 1.75px solid var(--ink-3);
+    transform: translateY(-70%) rotate(45deg); pointer-events: none;
+  }
+  .detail-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 1.1rem; }
+
+  .empty { padding: 0.9rem 1rem 0.3rem; color: var(--ink-3); font-size: 0.9rem; }
+  .add-row { padding: 0.35rem 0.5rem; }
+  .add {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    height: 2.75rem; padding: 0 0.9rem 0 0.6rem; border-radius: 99px;
+    font-size: 0.92rem; font-weight: 600;
+  }
+  .add.you { color: var(--you); }
+  .add.partner { color: var(--partner); }
+  .add.shared { color: var(--shared); }
+  .add.future { color: var(--future); }
+  .add:active { background: var(--field); }
+  @media (hover: hover) {
+    .add.you:hover { background: var(--you-soft); }
+    .add.partner:hover { background: var(--partner-soft); }
+    .add.shared:hover { background: var(--shared-soft); }
+    .add.future:hover { background: var(--brass-soft); }
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    height: 2.65rem; padding: 0 1.05rem; border-radius: 99px;
+    font-size: 0.88rem; font-weight: 600; white-space: nowrap;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:active { opacity: 0.75; }
+  .btn.primary { background: var(--solid); color: var(--on-solid); }
+  .btn.ghost { color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--hair); }
+  @media (hover: hover) { .btn.ghost:hover { color: var(--ink); background: var(--ground-deep); } }
+  .btn.danger { color: var(--neg); padding: 0 0.9rem 0 0.7rem; }
+  @media (hover: hover) { .btn.danger:hover { background: var(--neg-soft); } }
+
+  .totals-head { display: flex; align-items: center; gap: 0.5rem; }
+  .person-hero {
+    margin-top: 1.1rem; border-radius: var(--r-lg); padding: 1.4rem 1.25rem;
+    box-shadow: 0 8px 22px -14px rgba(var(--shadow), 0.5);
+  }
+  .person-hero .big {
+    font-family: var(--display); font-size: 2rem; font-weight: 600;
+    letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .person-hero .cap { color: var(--on-dark-dim); font-size: 0.85rem; margin-top: 0.4rem; }
+
+  
+  /* Paystub breakdown bar & paycheck averager */
+  .pay-break { margin-top: 0.75rem; background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow); padding: 0.75rem 0.95rem; }
+  .pay-break-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; color: var(--ink-2); margin-bottom: 0.45rem; font-variant-numeric: tabular-nums; }
+  .pay-bar { display: flex; gap: 2px; height: 9px; border-radius: 99px; overflow: hidden; background: var(--ground-deep); margin-bottom: 0.5rem; }
+  .pay-bar span { display: block; flex-basis: 0; min-width: 3px; }
+  .pb-net { background: var(--jade); }
+  .pb-401k { background: var(--you); }
+  .pb-tax { background: var(--ink-3); }
+  .pay-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.85rem; font-size: 0.76rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .pay-legend span { display: inline-flex; align-items: center; gap: 0.32rem; }
+
+  .avg-box { padding: 0.65rem 0.9rem 0.85rem; border-bottom: 1px solid var(--hair-soft); background: var(--detail); }
+  .avg-toggle {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-size: 0.76rem; font-weight: 600; color: var(--focus);
+    margin-top: 0.15rem; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .avg-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.45rem; }
+  .avg-row .text-in { flex: 1; height: 2.35rem; font-size: 0.88rem; }
+  .avg-row .btn { height: 2.35rem; padding: 0 0.85rem; font-size: 0.8rem; }
+  .avg-res { margin: 0.4rem 0 0; font-size: 0.78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  
+  /* Loan & Debt Payoff Planner */
+  .loan-card { padding: 0.85rem 1rem; border-bottom: 1px solid var(--hair-soft); }
+  .loan-card:last-child { border-bottom: 0; }
+  .loan-top { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.55rem; }
+  .loan-top .text-in { flex: 1; height: 2.15rem; font-weight: 600; border-color: transparent; padding: 0 0.4rem; margin-left: -0.4rem; }
+  .loan-badge {
+    font-size: 0.7rem; font-weight: 600; padding: 0.18rem 0.5rem; border-radius: 99px;
+    background: var(--field); color: var(--ink-2); flex-shrink: 0;
+  }
+  .loan-badge.private { background: var(--neg-soft); color: var(--neg); }
+  .loan-badge.federal { background: var(--you-soft); color: var(--you); }
+  .loan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+  @media (max-width: 520px) { .loan-grid { grid-template-columns: 1fr; } }
+  .loan-grid label { display: block; font-size: 0.72rem; color: var(--ink-3); margin-bottom: 0.2rem; }
+  .loan-grid .money { width: 100%; justify-content: space-between; }
+  .loan-grid .money input { width: 100%; }
+  .payoff-summary {
+    padding: 0.85rem 1rem; background: var(--detail); border-top: 1px solid var(--hair-soft);
+    border-radius: 0 0 var(--r-md) var(--r-md); font-size: 0.84rem;
+  }
+  .payoff-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.65rem; }
+  .payoff-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.6rem; }
+  @media (max-width: 480px) { .payoff-stats { grid-template-columns: 1fr; } }
+  .pstat { background: var(--card); border-radius: var(--r-sm); padding: 0.55rem 0.65rem; font-variant-numeric: tabular-nums; }
+  .pstat .k { font-size: 0.72rem; color: var(--ink-3); }
+  .pstat .v { font-family: var(--display); font-size: 1rem; font-weight: 600; margin-top: 0.1rem; }
+
+  /* Optional Quick Spend (Variable Spending) card */
+  .qspend { background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow); padding: 1rem 1.1rem; }
+  .qspend-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .qspend-top h2 { margin: 0; }
+  .qbucket { padding: 0.65rem 0; border-top: 1px solid var(--hair-soft); }
+  .qbucket:first-of-type { border-top: 0; padding-top: 0; }
+  .qbucket-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; margin-bottom: 0.35rem; font-variant-numeric: tabular-nums; }
+  .qbucket-log { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.45rem; flex-wrap: wrap; }
+  .qbucket-log .money { height: 2.15rem; }
+  .qbucket-log .money input { width: 4.5rem; font-size: 0.85rem; }
+  .qbucket-log .btn { height: 2.15rem; padding: 0 0.75rem; font-size: 0.78rem; }
+
+  
+  /* ---- v2.4.1 UI/UX Polish ---- */
+  /* Top sticky nav on all screens (avoids Readdle Documents & Safari bottom bars) */
+  .tab {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  }
+  .tab svg { width: 15px; height: 15px; flex-shrink: 0; }
+  @media (max-width: 480px) {
+    .wrap { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+    .tab {
+      height: 2.9rem; padding: 0.2rem 0.25rem;
+      flex-direction: column; gap: 0.12rem;
+      border-radius: var(--r-md); font-size: 0.74rem;
+    }
+    .tab svg { width: 17px; height: 17px; }
+  }
+
+  /* Quick Guide / Help Drawer */
+  .guide-card {
+    margin-bottom: 1.25rem; padding: 1rem 1.1rem;
+    background: var(--card); border-radius: var(--r-md);
+    border: 1.5px solid var(--focus); box-shadow: var(--card-shadow);
+    font-size: 0.86rem;
+  }
+  .guide-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; }
+  .guide-top h3 { font-size: 0.98rem; }
+  .guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+  @media (max-width: 560px) { .guide-grid { grid-template-columns: 1fr; } }
+  .guide-item { background: var(--detail); border-radius: var(--r-sm); padding: 0.65rem 0.75rem; }
+  .guide-item strong { display: block; font-size: 0.84rem; margin-bottom: 0.15rem; color: var(--ink); }
+  .guide-item span { color: var(--ink-2); font-size: 0.8rem; line-height: 1.4; }
+
+  /* Collapsible Income header on Person pages */
+  .sec-toggle-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .sec-toggle-head h2 { margin: 0; }
+  .collapse-btn {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    height: 2rem; padding: 0 0.7rem; border-radius: 99px;
+    background: var(--ground-deep); color: var(--ink-2);
+    font-size: 0.78rem; font-weight: 600;
+  }
+  @media (hover: hover) { .collapse-btn:hover { color: var(--ink); background: var(--field-hover); } }
+  .income-summary-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem 0.85rem;
+    width: 100%; text-align: left;
+    background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow);
+    padding: 0.85rem 1rem; font-size: 0.88rem; font-variant-numeric: tabular-nums;
+  }
+  .income-summary-bar strong { font-family: var(--display); font-size: 1rem; }
+
+  /* Subtle tappable chevron on item rows */
+  .item-name-wrap { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
+  .item-chev { color: var(--ink-3); flex-shrink: 0; transition: transform 0.15s ease; }
+  .item.open .item-chev { transform: rotate(90deg); color: var(--focus); }
+
+  /* Formula pill on Wealth Trajectory */
+  .formula-pill {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem;
+    padding: 0.5rem 0.7rem; margin-bottom: 0.75rem;
+    border-radius: var(--r-sm); background: var(--detail);
+    font-size: 0.78rem; color: var(--ink-2); font-variant-numeric: tabular-nums;
+  }
+  .formula-pill strong { color: var(--ink); }
+
+  /* Future tab: Goals, Runway, Net Worth, Projections */
+  /* Future sub-tab switcher & extra-invested input */
+  .fview-bar { display: flex; justify-content: center; margin-bottom: -0.6rem; }
+  .fview-bar .seg { width: 100%; max-width: 24rem; }
+  .hero.you-hero { background: linear-gradient(163deg, var(--you-solid) 0%, #074450 100%); }
+  .hero.partner-hero { background: linear-gradient(163deg, var(--partner-solid) 0%, #54213e 100%); }
+  .extra-inv-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.55rem 0.75rem; margin-bottom: 0.85rem;
+    border-radius: var(--r-sm); background: var(--detail);
+  }
+  .extra-inv-row .rl { font-size: 0.85rem; }
+  .extra-inv-row .rl small { display: block; font-size: 0.74rem; color: var(--ink-3); }
+
+  .goal-card {
+    padding: 0.95rem 1rem; border-bottom: 1px solid var(--hair-soft);
+  }
+  .goal-card:last-child { border-bottom: 0; }
+  .goal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.35rem; }
+  .goal-top strong { font-family: var(--display); font-size: 1rem; }
+  .goal-sub { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: var(--ink-2); margin-top: 0.4rem; flex-wrap: wrap; }
+  .goal-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.7rem; }
+  @media (max-width: 520px) { .goal-inputs { grid-template-columns: 1fr; } }
+  .goal-inputs label { display: block; font-size: 0.72rem; color: var(--ink-3); margin-bottom: 0.25rem; }
+  .goal-inputs .money { width: 100%; justify-content: space-between; }
+  .goal-inputs .money input { width: 100%; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
+  @media (max-width: 540px) { .stat-grid { grid-template-columns: 1fr; } }
+  .stat-box {
+    background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow);
+    padding: 0.9rem 1rem;
+  }
+  .stat-box .k { font-size: 0.76rem; color: var(--ink-3); margin: 0 0 0.2rem; }
+  .stat-box .v { font-family: var(--display); font-size: 1.25rem; font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; }
+  .stat-box .s { font-size: 0.78rem; color: var(--ink-2); margin: 0.2rem 0 0; }
+
+  .chart-card { background: var(--card); border-radius: var(--r-md); box-shadow: var(--card-shadow); padding: 1rem 1.1rem; }
+  .chart-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .chart-svg { width: 100%; height: 150px; display: block; overflow: visible; }
+  .proj-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.85rem; }
+  @media (max-width: 540px) { .proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .proj-cell { background: var(--detail); border-radius: var(--r-sm); padding: 0.6rem 0.7rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .proj-cell .yr { font-size: 0.74rem; color: var(--ink-3); }
+  .proj-cell .val { font-family: var(--display); font-size: 1.05rem; font-weight: 600; margin-top: 0.15rem; }
+
+  footer.foot { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--hair); text-align: center; }
+  .foot .tiny { font-size: 0.8rem; color: var(--ink-3); margin: 0 auto 0.85rem; max-width: 34rem; }
+  .foot .warn { color: var(--neg); font-weight: 600; }
+  .foot .last { display: block; margin-top: 0.25rem; }
+  .foot .last.stale { color: var(--brass-ink); font-weight: 600; }
+  .foot-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; }
+  .link {
+    font-size: 0.88rem; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px;
+    min-height: 2.75rem; padding: 0 0.75rem; margin-top: 0.5rem;
+  }
+  @media (hover: hover) { .link:hover { color: var(--ink); } }
+  .confirm { margin-top: 0.9rem; }
+  .confirm p { margin: 0 0 0.6rem; }
+  .confirm .btns { display: flex; justify-content: center; gap: 0.5rem; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 40;
+    display: flex; align-items: center; gap: 0.25rem;
+    max-width: min(28rem, calc(100vw - 2rem)); min-height: 3rem;
+    padding: 0.3rem 0.35rem 0.3rem 1.1rem;
+    border-radius: 99px; background: var(--solid); color: var(--on-solid);
+    box-shadow: 0 12px 32px -12px rgba(var(--shadow), 0.65);
+    font-size: 0.9rem;
+    opacity: 0; transform: translate(-50%, 0.75rem); pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 0.5rem; }
+  .toast-msg:last-child { padding-right: 0.8rem; }
+  .toast-undo { flex-shrink: 0; height: 2.4rem; padding: 0 0.95rem; border-radius: 99px; color: var(--toast-accent); font-weight: 700; }
+
+  @media (max-width: 360px) {
+    .money input, .rows .money input { width: 4.6rem; }
+    .money .per { min-width: 1.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="restore-file" accept="application/json,.json" hidden />
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------------------
+  // Hearth v2.4.1 — Schema v8 (Fixed tab bar overlap in Readdle Documents & Safari)
+  // ---------------------------------------------------------------------------
+  const KEY = "hearth-ledger-v1";
+  const LEGACY_KEY = "money-tracker-state";
+  const BACKUP_KEY = "hearth-last-backup";
+  const THEME_KEY = "hearth-theme";
+  const SCHEMA = 8;
+
+  const CATEGORY_LABEL = {
+    housing: "Housing",
+    utilities: "Utilities",
+    transport: "Transport",
+    insurance: "Insurance",
+    food: "Food",
+    phone: "Phone",
+    subscriptions: "Subscriptions",
+    loans: "Loans",
+    other: "Other",
+  };
+  const CATEGORIES = Object.keys(CATEGORY_LABEL);
+  const CADENCES = ["weekly", "monthly", "yearly"];
+  const CADENCE_SHORT = { weekly: "/wk", monthly: "/mo", yearly: "/yr" };
+  const CADENCE_WORD = { weekly: "Week", monthly: "Month", yearly: "Year" };
+  const CADENCE_PER = { weekly: "per week", monthly: "per month", yearly: "per year" };
+  const CADENCE_NOTE = {
+    weekly: /^(billed\s+)?(weekly|every week|per week)\.?$/i,
+    monthly: /^(billed\s+)?(monthly|every month|per month)\.?$/i,
+    yearly: /^(billed\s+)?(yearly|annually|annual|every year|per year|once a year)\.?$/i,
+  };
+
+  const PAY_CADENCES = ["weekly", "biweekly", "semimonthly", "monthly"];
+  const PAY_CADENCE_LABEL = { weekly: "Weekly", biweekly: "Biweekly", semimonthly: "2× / mo", monthly: "Monthly" };
+  const PAY_CADENCE_PERIODS = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12 };
+  const PAY_CADENCE_TITLE = {
+    weekly: "Weekly take-home",
+    biweekly: "Biweekly take-home",
+    semimonthly: "Semi-monthly take-home",
+    monthly: "Monthly take-home",
+  };
+
+  const KINDS = ["expense", "personal", "subscription"];
+  const KIND_SEG = { expense: "Household", personal: "Personal", subscription: "Subscription" };
+  const KIND_TITLE = { expense: "Household bills", personal: "Personal", subscription: "Subscriptions" };
+  const KIND_SHARED_TITLE = { expense: "Shared household bills", personal: "Shared personal costs", subscription: "Shared subscriptions" };
+  const KIND_ADD = { expense: "Add bill", personal: "Add personal cost", subscription: "Add subscription" };
+  const KIND_BLURB = {
+    expense: "Rent, utilities, WiFi, laundry, groceries — the costs the two of you split. Only these count toward who carries the house.",
+    personal: "Yours alone — car, phone, insurance. Counts in your net, not the household split.",
+    subscription: "",
+  };
+  const OWNERS = ["you", "partner", "shared"];
+  const HOUSEHOLD_CATEGORIES = ["housing", "utilities", "food"];
+  const INCOME_FIELDS = ["hourlyWage", "hoursPerWeek", "payNet", "contrib401kPct", "employerMatchPct", "supplementalMonthly"];
+  const ASSET_FIELDS = [
+    ["cash", "Checking & Cash", "Everyday liquid cash"],
+    ["hysa", "Emergency / HYSA", "High-yield savings & safety net"],
+    ["rothIra", "Roth IRA", "Tax-free retirement growth"],
+    ["k401", "401(k) / Employer Plan", "Workplace retirement account"],
+    ["investments", "Taxable Brokerage", "Stocks, ETFs, crypto"],
+    ["otherAsset", "Other Assets", "Car equity, home equity, etc."],
+  ];
+  const DEBT_FIELDS = [
+    ["creditCards", "Credit Cards", "Carried balances (not paid-in-full)"],
+    ["autoLoan", "Auto Loans", "Remaining vehicle balances"],
+    ["studentLoans", "Other Student Loans", "Lump sum (or itemize below with APR)"],
+    ["otherDebt", "Other Debt", "Personal loans, medical, etc."],
+  ];
+  const MINUS = "−";
+
+  let seq = 60;
+  function nid(prefix) { seq += 1; return (prefix || "i") + seq.toString(36); }
+
+  function item(kind, name, amount, cadence, owner, category, note, dueDay, paid) {
+    return {
+      id: nid("i"), kind: kind, name: name, amount: amount, cadence: cadence,
+      owner: owner, category: category, note: note || "",
+      dueDay: dueDay || null, paid: !!paid,
+    };
+  }
+
+  function goal(name, current, target, monthly) {
+    return { id: nid("g"), name: name, current: current || 0, target: target || 0, monthly: monthly || 0 };
+  }
+
+  function loan(name, kind, balance, apr, minPay) {
+    return { id: nid("l"), name: name || "", kind: kind === "private" || kind === "federal" ? kind : "other", balance: Math.max(0, Number(balance) || 0), apr: Math.max(0, Number(apr) || 0), minPay: Math.max(0, Number(minPay) || 0) };
+  }
+
+  function defaultQuickSpend() {
+    return [
+      { id: "q1", name: "Groceries", budget: 500, spent: 0 },
+      { id: "q2", name: "Gas & Transit", budget: 150, spent: 0 },
+      { id: "q3", name: "Dining & Fun", budget: 250, spent: 0 },
+    ];
+  }
+
+  function defaultMilestones() {
+    return [
+      goal("Emergency Fund (6 mo)", 0, 18000, 300),
+      goal("House Down Payment", 0, 40000, 400),
+      goal("Wedding", 0, 15000, 200),
+      goal("Kids / Family Fund", 0, 10000, 100),
+    ];
+  }
+
+  function defaultAccount() {
+    return {
+      cash: 0, hysa: 0, rothIra: 0, k401: 0, investments: 0, otherAsset: 0,
+      creditCards: 0, autoLoan: 0, studentLoans: 0, otherDebt: 0,
+      extraInvestMonthly: 0,
+      loans: [],
+      extraDebtMonthly: 0,
+      debtStrategy: "avalanche",
+    };
+  }
+
+  function defaultFuture() {
+    return {
+      goals: defaultMilestones(),
+      accounts: {
+        you: defaultAccount(),
+        partner: defaultAccount(),
+      },
+      snapshots: [],
+      returnPct: 7.5,
+      quickSpend: defaultQuickSpend(),
+    };
+  }
+
+  function defaultLedger() {
+    seq = 60;
+    return {
+      people: {
+        you: {
+          id: "you",
+          name: "You",
+          income: { hourlyWage: null, hoursPerWeek: null, payCadence: "biweekly", payNet: null, contrib401kPct: null, employerMatchPct: null, supplementalMonthly: null },
+        },
+        partner: {
+          id: "partner",
+          name: "Partner",
+          income: { hourlyWage: null, hoursPerWeek: null, payCadence: "biweekly", payNet: null, contrib401kPct: null, employerMatchPct: null, supplementalMonthly: null },
+        },
+      },
+      items: [
+        item("expense", "Rent / Mortgage", 0, "monthly", "you", "housing", "", 1),
+        item("expense", "Utilities", 0, "monthly", "you", "utilities"),
+        item("expense", "Internet", 0, "monthly", "you", "utilities"),
+        item("expense", "Groceries", 0, "monthly", "you", "food"),
+        item("personal", "Phone bill", 0, "monthly", "you", "phone"),
+        item("personal", "Transportation", 0, "monthly", "you", "transport"),
+        item("personal", "Insurance", 0, "monthly", "you", "insurance"),
+      ],
+      future: defaultFuture(),
+      settings: cleanSettings(null),
+    };
+  }
+
+  // ---- sanitizers & migration ------------------------------------------------
+
+  function clamp(n, min, max) {
+    if (n === null || n === undefined || !Number.isFinite(n)) return null;
+    if (min !== undefined && n < min) return min;
+    if (max !== undefined && n > max) return max;
+    return n;
+  }
+
+  function numOrNull(v, min, max) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? clamp(n, min, max) : null;
+  }
+
+  function cleanSettings(s) {
+    const validSplits = ["separate", "income", "even", "custom"];
+    const split = s && validSplits.indexOf(s.split) !== -1 ? s.split : "separate";
+    const rawCustom = s && Number.isFinite(Number(s.customSplitYou)) ? Math.round(Number(s.customSplitYou)) : 50;
+    return {
+      split: split,
+      customSplitYou: Math.max(0, Math.min(100, rawCustom)),
+      checklistMode: !!(s && s.checklistMode),
+      quickSpendMode: !!(s && s.quickSpendMode),
+    };
+  }
+
+  function cleanPerson(p, key) {
+    const inc = (p && p.income && typeof p.income === "object") ? p.income : {};
+    const cadence = PAY_CADENCES.indexOf(inc.payCadence) !== -1 ? inc.payCadence : "weekly";
+    const rawPayNet = inc.payNet !== undefined ? inc.payNet : inc.weeklyNet;
+    return {
+      id: key,
+      name: p && typeof p.name === "string" ? p.name : (key === "you" ? "You" : "Partner"),
+      income: {
+        hourlyWage: numOrNull(inc.hourlyWage, 0),
+        hoursPerWeek: numOrNull(inc.hoursPerWeek, 0, 168),
+        payCadence: cadence,
+        payNet: numOrNull(rawPayNet, 0),
+        contrib401kPct: numOrNull(inc.contrib401kPct, 0, 100),
+        employerMatchPct: numOrNull(inc.employerMatchPct, 0, 100),
+        supplementalMonthly: numOrNull(inc.supplementalMonthly, 0),
+      },
+    };
+  }
+
+  function seedSeq(list) {
+    (list || []).forEach(function (it) {
+      const m = /^[igl]([0-9a-z]+)$/.exec(String(it && it.id || ""));
+      if (!m) return;
+      const n = parseInt(m[1], 36);
+      if (Number.isFinite(n) && n > seq) seq = n;
+    });
+  }
+
+  function cleanItems(list) {
+    const out = [];
+    const seen = Object.create(null);
+    (Array.isArray(list) ? list : []).forEach(function (raw) {
+      if (!raw || typeof raw !== "object") return;
+      const name = typeof raw.name === "string" ? raw.name : "";
+      let category = CATEGORY_LABEL[raw.category] ? raw.category : "other";
+      if (category === "other" && /\bloans?\b/i.test(name)) category = "loans";
+      const amount = Number(raw.amount);
+      let id = typeof raw.id === "string" ? raw.id : "";
+      if (id && seen[id]) id = "";
+      if (id) seen[id] = true;
+      const dd = numOrNull(raw.dueDay, 1, 31);
+      out.push({
+        id: id,
+        kind: KINDS.indexOf(raw.kind) !== -1 ? raw.kind : "personal",
+        name: name,
+        amount: Number.isFinite(amount) ? Math.max(0, amount) : 0,
+        cadence: CADENCES.indexOf(raw.cadence) !== -1 ? raw.cadence : "monthly",
+        owner: OWNERS.indexOf(raw.owner) !== -1 ? raw.owner : "you",
+        category: category,
+        note: typeof raw.note === "string" ? raw.note : "",
+        dueDay: dd !== null ? Math.round(dd) : null,
+        paid: !!raw.paid,
+      });
+    });
+    seedSeq(out);
+    out.forEach(function (it) { if (!it.id) it.id = nid("i"); });
+    return out;
+  }
+
+  function cleanAccount(raw) {
+    const acc = defaultAccount();
+    if (!raw || typeof raw !== "object") return acc;
+    ["cash", "hysa", "rothIra", "k401", "investments", "otherAsset", "creditCards", "autoLoan", "studentLoans", "otherDebt", "extraInvestMonthly", "extraDebtMonthly"].forEach(function (k) {
+      const v = Number(raw[k]);
+      acc[k] = Number.isFinite(v) ? Math.max(0, v) : 0;
+    });
+    acc.debtStrategy = raw.debtStrategy === "snowball" ? "snowball" : "avalanche";
+    const loans = [];
+    const seenL = Object.create(null);
+    if (Array.isArray(raw.loans)) {
+      raw.loans.forEach(function (l) {
+        if (!l || typeof l !== "object") return;
+        let id = typeof l.id === "string" ? l.id : "";
+        if (id && seenL[id]) id = "";
+        if (id) seenL[id] = true;
+        loans.push({
+          id: id,
+          name: typeof l.name === "string" ? l.name : "",
+          kind: l.kind === "private" || l.kind === "federal" ? l.kind : "other",
+          balance: Math.max(0, Number(l.balance) || 0),
+          apr: Math.max(0, Math.min(40, Number(l.apr) || 0)),
+          minPay: Math.max(0, Number(l.minPay) || 0),
+        });
+      });
+      seedSeq(loans);
+      loans.forEach(function (l) { if (!l.id) l.id = nid("l"); });
+    }
+    acc.loans = loans;
+    if (raw.retirement && !acc.k401 && !acc.rothIra) {
+      const r = Number(raw.retirement);
+      if (Number.isFinite(r) && r > 0) acc.k401 = r;
+    }
+    return acc;
+  }
+
+  function cleanFuture(raw) {
+    const def = defaultFuture();
+    if (!raw || typeof raw !== "object") return def;
+    let accYou, accPartner;
+    if (raw.accounts && typeof raw.accounts === "object") {
+      accYou = cleanAccount(raw.accounts.you);
+      accPartner = cleanAccount(raw.accounts.partner);
+    } else if (raw.netWorth && typeof raw.netWorth === "object") {
+      // Seamless migration from v5 combined netWorth -> put under `you` so nothing is lost.
+      accYou = cleanAccount(raw.netWorth);
+      accPartner = defaultAccount();
+    } else {
+      accYou = defaultAccount();
+      accPartner = defaultAccount();
+    }
+    const goals = [];
+    const seenG = Object.create(null);
+    if (Array.isArray(raw.goals)) {
+      raw.goals.forEach(function (g) {
+        if (!g || typeof g !== "object") return;
+        let id = typeof g.id === "string" ? g.id : "";
+        if (id && seenG[id]) id = "";
+        if (id) seenG[id] = true;
+        goals.push({
+          id: id,
+          name: typeof g.name === "string" ? g.name : "",
+          current: Math.max(0, Number(g.current) || 0),
+          target: Math.max(0, Number(g.target) || 0),
+          monthly: Math.max(0, Number(g.monthly) || 0),
+        });
+      });
+      seedSeq(goals);
+      goals.forEach(function (g) { if (!g.id) g.id = nid("g"); });
+    } else {
+      def.goals.forEach(function (g) { goals.push(g); });
+    }
+    const snaps = [];
+    if (Array.isArray(raw.snapshots)) {
+      raw.snapshots.forEach(function (sn) {
+        if (!sn || typeof sn !== "object" || typeof sn.date !== "string") return;
+        const v = Number(sn.netWorth);
+        if (!Number.isFinite(v)) return;
+        snaps.push({ date: sn.date.slice(0, 10), netWorth: v });
+      });
+    }
+    const ret = Number(raw.returnPct);
+    const qs = [];
+    if (Array.isArray(raw.quickSpend)) {
+      raw.quickSpend.forEach(function (b, idx) {
+        if (!b || typeof b !== "object") return;
+        qs.push({
+          id: typeof b.id === "string" && b.id ? b.id : "q" + (idx + 1),
+          name: typeof b.name === "string" ? b.name : "Category",
+          budget: Math.max(0, Number(b.budget) || 0),
+          spent: Math.max(0, Number(b.spent) || 0),
+        });
+      });
+    } else {
+      defaultQuickSpend().forEach(function (b) { qs.push(b); });
+    }
+    return {
+      goals: goals,
+      accounts: { you: accYou, partner: accPartner },
+      snapshots: snaps.slice(-24),
+      returnPct: Number.isFinite(ret) ? Math.max(0, Math.min(15, ret)) : 7.5,
+      quickSpend: qs,
+    };
+  }
+
+  function reclassifyKinds(items) {
+    return items.map(function (it) {
+      if (it.kind !== "expense") return it;
+      if (HOUSEHOLD_CATEGORIES.indexOf(it.category) !== -1) return it;
+      return Object.assign({}, it, { kind: "personal" });
+    });
+  }
+
+  function fromStored(obj) {
+    if (!obj || typeof obj !== "object" || !obj.people || typeof obj.people !== "object") return null;
+    if (!obj.people.you || !obj.people.partner || !Array.isArray(obj.items)) return null;
+    let items = cleanItems(obj.items);
+    if (!(Number(obj.v) >= 2)) items = reclassifyKinds(items);
+    return {
+      people: { you: cleanPerson(obj.people.you, "you"), partner: cleanPerson(obj.people.partner, "partner") },
+      items: items,
+      future: cleanFuture(obj.future),
+      settings: cleanSettings(obj.settings),
+    };
+  }
+
+  function guessCategory(name) {
+    const n = String(name || "").toLowerCase();
+    if (/insur/.test(n)) return "insurance";
+    if (/\bloans?\b/.test(n)) return "loans";
+    if (/util|wi-?fi|internet|electric|water|sewer|trash|\bheat|gas bill/.test(n)) return "utilities";
+    if (/\brent\b|laundry|mortgage/.test(n)) return "housing";
+    if (/phone|mobile|\bcell/.test(n)) return "phone";
+    if (/groc|food|dining|takeout/.test(n)) return "food";
+    if (/\bgas\b|\bcars?\b|fuel|transit|parking|\btolls?\b/.test(n)) return "transport";
+    return "other";
+  }
+  function defaultCategory(kind) {
+    return kind === "subscription" ? "subscriptions" : kind === "expense" ? "housing" : "other";
+  }
+  function suggestCategory(it) {
+    if (it.kind === "subscription") return "subscriptions";
+    const g = guessCategory(it.name);
+    return g !== "other" ? g : defaultCategory(it.kind);
+  }
+
+  function fromLegacy(old) {
+    if (!old || !Array.isArray(old.people) || !Array.isArray(old.expenses) || !Array.isArray(old.subscriptions)) return null;
+    const byId = { p1: "you", p2: "partner", shared: "shared" };
+    const people = { you: null, partner: null };
+    old.people.forEach(function (p) {
+      const key = p && byId[p.id];
+      if (!key || key === "shared") return;
+      const inc = p.income || {};
+      people[key] = cleanPerson({
+        name: p.name || (key === "you" ? "You" : "Partner"),
+        income: {
+          hourlyWage: inc.hourlyWage,
+          hoursPerWeek: inc.hoursPerWeek,
+          payCadence: "weekly",
+          payNet: inc.weeklyNet,
+          contrib401kPct: numOrNull(inc.contrib401k, 0, 100) === null ? 10 : inc.contrib401k,
+          supplementalMonthly: inc.supplementalMonthly,
+        },
+      }, key);
+    });
+    if (!people.you || !people.partner) return null;
+    const rows = [];
+    old.expenses.forEach(function (e) {
+      if (!e) return;
+      const cat = guessCategory(e.name);
+      const kind = HOUSEHOLD_CATEGORIES.indexOf(cat) !== -1 ? "expense" : "personal";
+      rows.push({ kind: kind, name: e.name || "", amount: Math.max(0, Number(e.amount) || 0), cadence: "monthly", owner: byId[e.owner] || "you", category: cat, note: e.note || "" });
+    });
+    old.subscriptions.forEach(function (s) {
+      if (!s) return;
+      rows.push({ kind: "subscription", name: s.name || "", amount: Math.max(0, Number(s.amount) || 0), cadence: "monthly", owner: byId[s.owner] || "you", category: "subscriptions", note: s.note || "" });
+    });
+    return { people: people, items: cleanItems(rows), future: defaultFuture(), settings: cleanSettings(null) };
+  }
+
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return defaultLedger(); }
+    if (raw) {
+      let got = null;
+      try { got = fromStored(JSON.parse(raw)); } catch (e) { got = null; }
+      if (got) return got;
+      try { localStorage.setItem(KEY + "-unreadable-" + Date.now(), raw); } catch (e) {}
+      return defaultLedger();
+    }
+    let legacy = null;
+    try { legacy = fromLegacy(JSON.parse(localStorage.getItem(LEGACY_KEY) || "null")); } catch (e) { legacy = null; }
+    return legacy || defaultLedger();
+  }
+
+  // ---- Shareable URL hash encoding ------------------------------------------
+
+  function encodeShare(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeShare(str) {
+    try {
+      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return fromStored(JSON.parse(json));
+    } catch (e) { return null; }
+  }
+
+  function checkIncomingHash() {
+    const h = window.location.hash || "";
+    if (h.indexOf("#hearth=") !== 0) return null;
+    return decodeShare(h.slice(8));
+  }
+
+  // ---- State & Persistence --------------------------------------------------
+
+  let saveFailed = false;
+  let lastSavedJson = "";
+  function currentData() {
+    return { v: SCHEMA, people: state.people, items: state.items, future: state.future, settings: state.settings };
+  }
+  function persist() {
+    if (state.sandbox) return; // Never overwrite real ledger while in What-If Sandbox
+    const payload = JSON.stringify(currentData());
+    if (payload === lastSavedJson) return;
+    try {
+      localStorage.setItem(KEY, payload);
+      lastSavedJson = payload;
+      if (saveFailed) { saveFailed = false; updateSaveNote(); }
+    } catch (e) {
+      if (!saveFailed) {
+        saveFailed = true;
+        updateSaveNote();
+        toast("This browser isn't saving changes. Use Back up to keep a copy.");
+      }
+    }
+  }
+
+  function getTheme() {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      return t === "light" || t === "dark" ? t : "auto";
+    } catch (e) { return "auto"; }
+  }
+  function applyTheme(mode) {
+    try {
+      if (mode === "light" || mode === "dark") {
+        localStorage.setItem(THEME_KEY, mode);
+        document.documentElement.setAttribute("data-theme", mode);
+      } else {
+        localStorage.removeItem(THEME_KEY);
+        document.documentElement.removeAttribute("data-theme");
+      }
+    } catch (e) {}
+  }
+
+  const loaded = load();
+  const state = {
+    view: "together",
+    futureView: "together",
+    avgOpen: null,
+    avgText: "",
+    showGuide: false,
+    incomeCollapsed: false,
+    people: loaded.people,
+    items: loaded.items,
+    future: loaded.future,
+    settings: loaded.settings,
+    openId: null,
+    openCat: null,
+    filter: "all",
+    sort: "manual",
+    confirmReset: false,
+    theme: getTheme(),
+    sandbox: false,
+    realBackup: null, // JSON string of real ledger while in What-If mode
+    realBaselineNet: null,
+    incomingShare: checkIncomingHash(),
+  };
+  const autoCat = Object.create(null);
+
+  // ---- Math & Summaries -----------------------------------------------------
+
+  function fmt(n, digits) {
+    const value = Number.isFinite(n) ? n : 0;
+    const d = digits === undefined ? 2 : digits;
+    const text = Math.abs(value).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: d, maximumFractionDigits: d });
+    return (value < 0 && Math.abs(value) >= 0.5 * Math.pow(10, -d) ? MINUS : "") + text;
+  }
+  function fmtCompact(n) {
+    const value = Number.isFinite(n) ? n : 0;
+    return fmt(value, Math.abs(value - Math.round(value)) < 0.005 ? 0 : 2);
+  }
+  function fmtShortK(n) {
+    const abs = Math.abs(n);
+    const sign = n < 0 ? MINUS : "";
+    if (abs >= 1e6) return sign + "$" + (abs / 1e6).toFixed(2).replace(/\.00$/, "") + "M";
+    if (abs >= 10000) return sign + "$" + Math.round(abs / 1000) + "k";
+    return fmtCompact(n);
+  }
+  function ordinal(d) {
+    const n = Number(d);
+    if (!n) return "";
+    const s = ["th", "st", "nd", "rd"];
+    const v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+  function pctPair(a, b) {
+    const total = a + b;
+    if (!(total > 0)) return [0, 0];
+    const x = Math.round((a / total) * 100);
+    return [x, 100 - x];
+  }
+  function monthlyOf(amount, cadence) {
+    const n = Math.max(0, Number(amount) || 0);
+    if (cadence === "weekly") return (n * 52) / 12;
+    if (cadence === "yearly") return n / 12;
+    return n;
+  }
+  function personWageYearly(person) {
+    const net = Math.max(0, Number(person.income.payNet) || 0);
+    const periods = PAY_CADENCE_PERIODS[person.income.payCadence] || 52;
+    return net * periods;
+  }
+  function personMonthlyIncome(person) {
+    const side = Math.max(0, Number(person.income.supplementalMonthly) || 0);
+    return personWageYearly(person) / 12 + side;
+  }
+  function personYearlyIncome(person) {
+    const side = Math.max(0, Number(person.income.supplementalMonthly) || 0);
+    return personWageYearly(person) + side * 12;
+  }
+  function grossWeekly(person) {
+    const w = Number(person.income.hourlyWage);
+    const h = Number(person.income.hoursPerWeek);
+    if (!(w > 0) || !(h > 0)) return null;
+    return w * h;
+  }
+  function yearly401kParts(person) {
+    const gross = grossWeekly(person);
+    if (gross === null) return { emp: 0, match: 0, total: 0 };
+    const empPct = Math.max(0, Number(person.income.contrib401kPct) || 0);
+    const matchPct = Math.max(0, Number(person.income.employerMatchPct) || 0);
+    const emp = gross * 52 * (empPct / 100);
+    const match = gross * 52 * (matchPct / 100);
+    return { emp: emp, match: match, total: emp + match };
+  }
+  function yearly401k(person) {
+    return yearly401kParts(person).total;
+  }
+  function parseCheckList(str) {
+    const nums = String(str || "").match(/\d+(?:\.\d+)?/g);
+    if (!nums) return [];
+    return nums.map(Number).filter(function (n) { return Number.isFinite(n) && n > 0; });
+  }
+  function personShare(owner, personId) {
+    if (owner === "shared") return 0.5;
+    return owner === personId ? 1 : 0;
+  }
+  function displayName(pid) {
+    if (pid === "shared") return "Both";
+    const n = (state.people[pid].name || "").trim();
+    return n || (pid === "you" ? "You" : "Partner");
+  }
+  function itemLabel(it) { return (it.name || "").trim() || "Untitled"; }
+  function findItem(id) {
+    for (let i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+    return null;
+  }
+  function findGoal(id) {
+    for (let i = 0; i < state.future.goals.length; i++) if (state.future.goals[i].id === id) return state.future.goals[i];
+    return null;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      switch (ch) {
+        case "&": return "&amp;";
+        case "<": return "&lt;";
+        case ">": return "&gt;";
+        case '"': return "&quot;";
+        default: return "&#39;";
+      }
+    });
+  }
+  function fieldText(value, plain, blankZero) {
+    if (value === null || value === undefined) return "";
+    const n = Number(value);
+    if (!Number.isFinite(n)) return "";
+    if (blankZero && n === 0) return "";
+    if (plain) return String(n);
+    const digits = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+    return (n < 0 ? MINUS : "") + "$" + digits;
+  }
+  function parseNum(raw, min, max) {
+    const t = String(raw).replace(/[\s$,%]/g, "").replace(/^−/, "-");
+    if (t === "") return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? clamp(n, min, max) : null;
+  }
+
+  function futureValue(present, monthlyAdd, annualRatePct, years) {
+    const r = (annualRatePct / 100) / 12;
+    const n = years * 12;
+    if (r === 0) return present + monthlyAdd * n;
+    const factor = Math.pow(1 + r, n);
+    return present * factor + monthlyAdd * ((factor - 1) / r);
+  }
+
+
+  function findLoan(pid, lid) {
+    const arr = state.future.accounts[pid] ? state.future.accounts[pid].loans : [];
+    for (let i = 0; i < arr.length; i++) if (arr[i].id === lid) return arr[i];
+    return null;
+  }
+
+  function simulateDebtPayoff(loans, extraMonthly, strategy) {
+    const active = loans.filter(function (l) { return l.balance > 0; }).map(function (l) {
+      return { id: l.id, balance: l.balance, apr: l.apr, minPay: Math.max(l.minPay, 1) };
+    });
+    if (!active.length) return { months: 0, totalInterest: 0, dateStr: "Debt-free!" };
+    let months = 0;
+    let totalInterest = 0;
+    const maxMonths = 480; // 40-year safety cap
+    while (months < maxMonths) {
+      let rem = 0;
+      for (let i = 0; i < active.length; i++) rem += active[i].balance;
+      if (rem <= 0.01) break;
+      months += 1;
+      // Accrue monthly interest
+      let freed = Math.max(0, Number(extraMonthly) || 0);
+      for (let i = 0; i < active.length; i++) {
+        const l = active[i];
+        if (l.balance <= 0) { freed += l.minPay; continue; }
+        const interest = l.balance * ((l.apr / 100) / 12);
+        totalInterest += interest;
+        l.balance += interest;
+        const pay = Math.min(l.balance, l.minPay);
+        l.balance -= pay;
+        if (l.balance <= 0.01) { freed += (l.minPay - pay); l.balance = 0; }
+      }
+      // Apply snowball/avalanche surplus to priority loan
+      if (freed > 0) {
+        const alive = active.filter(function (l) { return l.balance > 0; });
+        alive.sort(function (a, b) {
+          if (strategy === "snowball") return a.balance - b.balance || b.apr - a.apr;
+          return b.apr - a.apr || a.balance - b.balance;
+        });
+        for (let i = 0; i < alive.length && freed > 0; i++) {
+          const pay = Math.min(alive[i].balance, freed);
+          alive[i].balance -= pay;
+          freed -= pay;
+          if (alive[i].balance <= 0.01) alive[i].balance = 0;
+        }
+      }
+    }
+    if (months >= maxMonths) return { months: maxMonths, totalInterest: totalInterest, dateStr: "40+ yrs (raise payment)" };
+    const d = new Date();
+    d.setMonth(d.getMonth() + months);
+    const mon = d.toLocaleString("en-US", { month: "short", year: "numeric" });
+    return { months: months, totalInterest: totalInterest, dateStr: mon + " (" + months + " mo)" };
+  }
+
+  function goalETA(g) {
+    const rem = Math.max(0, (Number(g.target) || 0) - (Number(g.current) || 0));
+    if (rem <= 0 && g.target > 0) return "Funded!";
+    if (!(g.target > 0)) return "Set a target";
+    if (!(g.monthly > 0)) return "Add monthly amount";
+    const months = Math.ceil(rem / g.monthly);
+    const d = new Date();
+    d.setMonth(d.getMonth() + months);
+    const mon = d.toLocaleString("en-US", { month: "short", year: "numeric" });
+    return months <= 1 ? "Next month (" + mon + ")" : months + " mo · " + mon;
+  }
+
+  function summarize() {
+    const you = state.people.you;
+    const partner = state.people.partner;
+    const youIncM = personMonthlyIncome(you);
+    const partnerIncM = personMonthlyIncome(partner);
+    const incM = youIncM + partnerIncM;
+    const incY = personYearlyIncome(you) + personYearlyIncome(partner);
+    let expM = 0, youExpM = 0, partnerExpM = 0, youBillsM = 0, partnerBillsM = 0;
+    let personalM = 0, subsM = 0;
+    let paidCount = 0, totalCheckable = 0, unpaidAmt = 0;
+    const catMap = {};
+    const catItems = {};
+    const missing = [];
+    const yearly = { total: 0, count: 0 };
+    state.items.forEach(function (it) {
+      const m = monthlyOf(it.amount, it.cadence);
+      const ys = personShare(it.owner, "you");
+      const ps = personShare(it.owner, "partner");
+      expM += m; youExpM += m * ys; partnerExpM += m * ps;
+      if (it.kind === "expense") { youBillsM += m * ys; partnerBillsM += m * ps; }
+      else if (it.kind === "personal") personalM += m;
+      else if (it.kind === "subscription") subsM += m;
+      catMap[it.category] = (catMap[it.category] || 0) + m;
+      if (m > 0) {
+        totalCheckable += 1;
+        if (it.paid) paidCount += 1;
+        else unpaidAmt += m;
+        if (!catItems[it.category]) catItems[it.category] = [];
+        catItems[it.category].push({ item: it, monthly: m });
+      }
+      if (Number(it.amount) === 0 && !(it.note || "").trim()) missing.push(it);
+      if (it.cadence === "yearly" && Number(it.amount) > 0) { yearly.total += Number(it.amount); yearly.count += 1; }
+    });
+    const billsM = youBillsM + partnerBillsM;
+
+    const split = { mode: state.settings.split, customPct: state.settings.customSplitYou, ready: billsM > 0, needsIncome: false, fairYou: 0, fairPartner: 0, diff: 0 };
+    if (split.mode === "income") {
+      if (incM > 0) split.fairYou = billsM * (youIncM / incM);
+      else { split.ready = false; split.needsIncome = true; }
+    } else if (split.mode === "custom") {
+      split.fairYou = billsM * (split.customPct / 100);
+    } else {
+      split.fairYou = billsM / 2;
+    }
+    split.fairPartner = billsM - split.fairYou;
+    split.diff = youBillsM - split.fairYou;
+
+    const categories = Object.keys(catMap).map(function (category) {
+      const list = (catItems[category] || []).sort(function (a, b) { return b.monthly - a.monthly; });
+      return { category: category, monthly: catMap[category], share: expM > 0 ? catMap[category] / expM : 0, items: list };
+    }).filter(function (row) { return row.monthly > 0; }).sort(function (a, b) { return b.monthly - a.monthly; });
+    const topOutflows = state.items.map(function (it) {
+      return { item: it, monthly: monthlyOf(it.amount, it.cadence) };
+    }).filter(function (row) { return row.monthly > 0; }).sort(function (a, b) { return b.monthly - a.monthly; }).slice(0, 6);
+
+    function totals(person, pIncM, pIncY, pExpM, pBillsM) {
+      return {
+        id: person.id,
+        name: displayName(person.id),
+        incomeMonthly: pIncM,
+        incomeYearly: pIncY,
+        expenseMonthly: pExpM,
+        expenseYearly: pExpM * 12,
+        netMonthly: pIncM - pExpM,
+        netYearly: pIncY - pExpM * 12,
+        incomeShare: incM > 0 ? pIncM / incM : 0,
+        householdBillsMonthly: pBillsM,
+        billShare: billsM > 0 ? pBillsM / billsM : 0,
+      };
+    }
+    const wageMonthly = (personWageYearly(you) + personWageYearly(partner)) / 12;
+    const sideMonthly = (Math.max(0, Number(you.income.supplementalMonthly) || 0)) + (Math.max(0, Number(partner.income.supplementalMonthly) || 0));
+
+    // Future / Per-Person Accounts / Goals
+    function accSummary(pid, person, pExpM) {
+      const a = state.future.accounts[pid];
+      const assets = (a.cash || 0) + (a.hysa || 0) + (a.rothIra || 0) + (a.k401 || 0) + (a.investments || 0) + (a.otherAsset || 0);
+      const loansTotal = (a.loans || []).reduce(function (sum, l) { return sum + (Number(l.balance) || 0); }, 0);
+      const loansMinPay = (a.loans || []).reduce(function (sum, l) { return sum + (Number(l.minPay) || 0); }, 0);
+      const debts = (a.creditCards || 0) + (a.autoLoan || 0) + (a.studentLoans || 0) + (a.otherDebt || 0) + loansTotal;
+      const liquid = (a.cash || 0) + (a.hysa || 0);
+      const investable = (a.hysa || 0) + (a.rothIra || 0) + (a.k401 || 0) + (a.investments || 0);
+      const m401k = yearly401k(person) / 12;
+      const extra = Math.max(0, Number(a.extraInvestMonthly) || 0);
+      return {
+        id: pid,
+        name: displayName(pid),
+        totalAssets: assets,
+        totalDebts: debts,
+        loansTotal: loansTotal,
+        loansMinPay: loansMinPay,
+        netWorth: assets - debts,
+        liquidCash: liquid,
+        investable: investable,
+        runwayMonths: pExpM > 0 ? liquid / pExpM : 0,
+        monthly401k: m401k,
+        extraInvest: extra,
+        monthlyInvest: m401k + extra,
+      };
+    }
+    const accYou = accSummary("you", you, youExpM);
+    const accPartner = accSummary("partner", partner, partnerExpM);
+    const totalAssets = accYou.totalAssets + accPartner.totalAssets;
+    const totalDebts = accYou.totalDebts + accPartner.totalDebts;
+    const netWorth = totalAssets - totalDebts;
+    const liquidCash = accYou.liquidCash + accPartner.liquidCash;
+    const investable = accYou.investable + accPartner.investable;
+    const monthly401k = accYou.monthly401k + accPartner.monthly401k;
+    const extraInvest = accYou.extraInvest + accPartner.extraInvest;
+    const monthlyInvest = monthly401k + extraInvest;
+    const goalsMonthly = state.future.goals.reduce(function (a, g) { return a + (Number(g.monthly) || 0); }, 0);
+    const goalsSaved = state.future.goals.reduce(function (a, g) { return a + (Number(g.current) || 0); }, 0);
+    const goalsTarget = state.future.goals.reduce(function (a, g) { return a + (Number(g.target) || 0); }, 0);
+    const yearlyK = yearly401k(you) + yearly401k(partner);
+    const runwayMonths = expM > 0 ? liquidCash / expM : 0;
+
+    return {
+      people: {
+        you: totals(you, youIncM, personYearlyIncome(you), youExpM, youBillsM),
+        partner: totals(partner, partnerIncM, personYearlyIncome(partner), partnerExpM, partnerBillsM),
+      },
+      household: {
+        incomeMonthly: incM, incomeYearly: incY, expenseMonthly: expM, expenseYearly: expM * 12,
+        netMonthly: incM - expM, netYearly: incY - expM * 12,
+        householdBillsMonthly: billsM, personalMonthly: personalM, subsMonthly: subsM,
+        yearly401k: yearlyK, wageMonthly: wageMonthly, sideMonthly: sideMonthly,
+      },
+      checklist: { paid: paidCount, total: totalCheckable, unpaidAmt: unpaidAmt },
+      future: {
+        byPerson: { you: accYou, partner: accPartner },
+        totalAssets: totalAssets, totalDebts: totalDebts, netWorth: netWorth,
+        liquidCash: liquidCash, investable: investable, runwayMonths: runwayMonths,
+        monthly401k: monthly401k, extraInvest: extraInvest, monthlyInvest: monthlyInvest,
+        goalsMonthly: goalsMonthly, goalsSaved: goalsSaved, goalsTarget: goalsTarget,
+        freeCash: (incM - expM) - goalsMonthly - extraInvest,
+      },
+      split: split,
+      categories: categories,
+      topOutflows: topOutflows,
+      missing: missing,
+      yearly: yearly,
+    };
+  }
+
+  // ---- Rendering ------------------------------------------------------------
+
+  const app = document.getElementById("app");
+  const toastEl = document.getElementById("toast");
+  const fileInput = document.getElementById("restore-file");
+  let pendingFocus = null;
+
+  function themeLabel(mode) { return mode === "dark" ? "Dark" : mode === "light" ? "Light" : "Auto"; }
+
+  function render() {
+    const active = document.activeElement;
+    const keepFk = active && app.contains(active) ? active.getAttribute("data-fk") : null;
+    const s = summarize();
+
+    let banners = "";
+    if (state.incomingShare) {
+      banners += '<div class="banner" role="region" aria-label="Shared ledger">' +
+        '<div><strong>Shared ledger link received.</strong> Load ' + state.incomingShare.items.length + ' items from this link?</div>' +
+        '<div class="banner-actions">' +
+          '<button type="button" class="btn primary" data-act="share-accept">Load ledger</button>' +
+          '<button type="button" class="btn ghost" data-act="share-dismiss">Dismiss</button>' +
+        '</div></div>';
+    }
+    if (state.sandbox) {
+      const diff = s.household.netMonthly - (state.realBaselineNet || 0);
+      const diffStr = Math.abs(diff) >= 0.5
+        ? ' (' + (diff > 0 ? '+' : MINUS) + fmtCompact(Math.abs(diff)) + '/mo vs real)'
+        : ' (no net change yet)';
+      banners += '<div class="banner" role="region" aria-label="What-If Sandbox">' +
+        '<div><strong>What-If Sandbox</strong> — test changes safely' + diffStr + '</div>' +
+        '<div class="banner-actions">' +
+          '<button type="button" class="btn primary" data-act="sandbox-apply">Apply to Real</button>' +
+          '<button type="button" class="btn ghost" data-act="sandbox-exit">Discard</button>' +
+        '</div></div>';
+    }
+
+    let mainHTML = "";
+    if (state.view === "together") mainHTML = togetherHTML(s);
+    else if (state.view === "future") mainHTML = futureHTML(s);
+    else mainHTML = personHTML(state.view, s);
+
+    const subBar = state.view === "you" || state.view === "partner" ? liveLine(s.people[state.view]) : "";
+
+    app.innerHTML =
+      banners +
+      '<header class="top"><div><div class="brand">' + svgMark() + '<h1>Hearth</h1></div>' +
+      '<p class="lede">Two ledgers. One house. One future.</p></div>' +
+      '<div class="top-actions">' +
+        '<button type="button" class="pill-btn' + (state.settings.quickSpendMode ? " active" : "") + '" data-act="qspend-toggle" data-fk="qspend-btn" title="Toggle monthly variable spending log">' +
+          '<span>Spend</span></button>' +
+        '<button type="button" class="pill-btn' + (state.sandbox ? " active" : "") + '" data-act="sandbox-toggle" data-fk="sandbox-btn" title="Test changes safely without saving">' +
+          iconSpark() + '<span>What-If</span></button>' +
+        '<button type="button" class="pill-btn" data-act="theme" data-fk="theme" aria-label="Theme: ' + themeLabel(state.theme) + '" title="Switch light / dark theme">' +
+          iconTheme(state.theme) + '</button>' +
+        '<button type="button" class="pill-btn' + (state.showGuide ? " active" : "") + '" data-act="guide-toggle" data-fk="guide-btn" aria-label="Quick guide" title="How Hearth works">' +
+          iconHelp() + '</button>' +
+      '</div></header>' +
+      (state.showGuide
+        ? '<section class="guide-card" aria-label="Quick guide">' +
+            '<div class="guide-top"><h3>How Hearth works</h3><button type="button" class="btn ghost" style="height:2rem;font-size:0.78rem;padding:0 0.75rem" data-act="guide-toggle">Got it</button></div>' +
+            '<div class="guide-grid">' +
+              '<div class="guide-item"><strong>1. Household vs. Personal</strong><span>Household bills (rent, utilities, groceries) feed "Who carries the house." Personal bills &amp; subs only count in your own net.</span></div>' +
+              '<div class="guide-item"><strong>2. Tap any bill name</strong><span>Tap a row\'s name to change weekly/yearly cadence, who pays, due day, or notes. Tap the $ box to edit the amount fast.</span></div>' +
+              '<div class="guide-item"><strong>3. What-If Sandbox</strong><span>Tap What-If in the top bar to test a raise, new rent, or loan payment safely, then Discard or Apply to Real.</span></div>' +
+              '<div class="guide-item"><strong>4. Future tab</strong><span>Switch between Together, You, and Partner to track separate Roth IRAs, 401(k)s, student loans, and shared milestones.</span></div>' +
+            '</div></section>'
+        : "") +
+      '<div class="bar"><nav class="tabs" aria-label="Views">' +
+        tabBtn("together", "Together") +
+        tabBtn("you", displayName("you"), "you") +
+        tabBtn("partner", displayName("partner"), "partner") +
+        tabBtn("future", "Future", "future") +
+      '</nav>' + subBar + '</div>' +
+      '<main>' + mainHTML + '</main>' +
+      footerHTML();
+
+    const fk = pendingFocus || keepFk;
+    pendingFocus = null;
+    if (fk) {
+      const el = app.querySelector('[data-fk="' + fk + '"]');
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+    }
+  }
+
+  function renderKeeping(selector) {
+    const before = selector ? app.querySelector(selector) : null;
+    const top = before ? before.getBoundingClientRect().top : null;
+    render();
+    if (top === null) return;
+    const after = app.querySelector(selector);
+    if (!after) return;
+    const dy = after.getBoundingClientRect().top - top;
+    if (Math.abs(dy) > 0.5) window.scrollBy(0, dy);
+  }
+
+  function smooth() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+
+  function revealRow(id) {
+    const li = app.querySelector('[data-row="' + id + '"]');
+    if (!li) return;
+    const bar = app.querySelector(".bar");
+    const barH = bar ? bar.getBoundingClientRect().height : 0;
+    const r = li.getBoundingClientRect();
+    const vh = window.innerHeight;
+    if (r.top < barH + 8) window.scrollBy({ top: r.top - barH - 8, behavior: smooth() });
+    else if (r.bottom > vh - 12) {
+      const dy = Math.min(r.bottom - (vh - 12), r.top - barH - 8);
+      if (dy > 0) window.scrollBy({ top: dy, behavior: smooth() });
+    }
+  }
+
+  // ---- Icons ----------------------------------------------------------------
+
+  function svgMark() {
+    return '<svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M8 15.2 16 8.5l8 6.7V24a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 8 24V15.2Z" fill="none" stroke="#7fb8ab" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 20.4c1.7-1.5 2.5-2.6 2.5-3.8 0-.95-.75-1.6-1.6-1.6-.5 0-1 .3-1.25.85-.3-.55-.75-.85-1.25-.85-.85 0-1.6.65-1.6 1.6 0 1.2.8 2.3 2.5 3.8Z" fill="#d99a2b"/></svg>';
+  }
+  function iconSpark() {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>';
+  }
+  function iconTheme(mode) {
+    if (mode === "dark") return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+    if (mode === "light") return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>';
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor" stroke="none"/></svg>';
+  }
+  function iconCheck() {
+    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 6.5"/></svg>';
+  }
+  function iconPlus() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+  }
+  function iconTrash() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+  }
+  function iconDown() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+  }
+  function iconUp() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>';
+  }
+  function iconLink() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  }
+  function iconTable() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>';
+  }
+  function iconChevron(cls) {
+    return '<svg class="' + (cls || "go") + '" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  }
+  function iconHelp() {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>';
+  }
+  function iconNav(view) {
+    if (view === "together") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>';
+    if (view === "future") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>';
+  }
+
+  function tabBtn(view, label, tone) {
+    const on = state.view === view;
+    return '<button type="button" class="tab' + (on ? " active" : "") + (tone ? " " + tone : "") + '" data-act="view" data-view="' + view + '" data-fk="tab-' + view + '"' +
+      (on ? ' aria-current="page"' : "") + '>' + iconNav(view) + '<span' + (tone && tone !== "future" ? ' data-pname="' + view + '"' : "") + '>' + esc(label) + '</span></button>';
+  }
+
+  function liveLine(t) {
+    const pos = t.netMonthly >= 0;
+    return '<p class="live"><span data-live="barK">' + (pos ? "Left over" : "Short") + '</span> ' +
+      '<strong data-live="barNet" class="' + (pos ? "c-pos" : "c-neg") + '">' + fmtCompact(Math.abs(t.netMonthly)) + '</strong> <span>/ mo</span></p>';
+  }
+
+  function segHTML(act, opts, current, id, labelledby, aria) {
+    return '<div class="seg" role="group"' + (labelledby ? ' aria-labelledby="' + labelledby + '"' : "") + (aria ? ' aria-label="' + esc(aria) + '"' : "") + '>' +
+      opts.map(function (o) {
+        const on = o[0] === current;
+        return '<button type="button" class="seg-b' + (on ? " on" : "") + (o[2] ? " " + o[2] : "") + '" data-act="' + act + '"' +
+          (id ? ' data-id="' + id + '"' : "") + ' data-val="' + o[0] + '" aria-pressed="' + on + '" data-fk="' + act + "-" + (id || "g") + "-" + o[0] + '">' +
+          (o[3] ? '<span data-pname="' + o[3] + '">' + esc(o[1]) + '</span>' : esc(o[1])) + '</button>';
+      }).join("") + '</div>';
+  }
+
+  // ---- Together View --------------------------------------------------------
+
+
+  function quickSpendHTML() {
+    if (!state.settings.quickSpendMode) return "";
+    const qs = state.future.quickSpend || [];
+    const totalSpent = qs.reduce(function (a, b) { return a + (b.spent || 0); }, 0);
+    const totalBudget = qs.reduce(function (a, b) { return a + (b.budget || 0); }, 0);
+    const rows = qs.map(function (b) {
+      const pct = b.budget > 0 ? Math.min(100, (b.spent / b.budget) * 100) : 0;
+      const over = b.budget > 0 && b.spent > b.budget;
+      return '<div class="qbucket" data-qbucket="' + b.id + '">' +
+        '<div class="qbucket-head"><strong>' + esc(b.name) + '</strong>' +
+          '<span><strong class="' + (over ? "c-neg" : "") + '" data-qlive="spent-' + b.id + '">' + fmtCompact(b.spent) + '</strong> / ' + fmtCompact(b.budget) + '</span></div>' +
+        '<div class="track thin"><div class="fill ' + (over ? "fill-out" : "fill-in") + '" style="width:' + pct.toFixed(1) + '%;' + (over ? "background:var(--neg)" : "") + '"></div></div>' +
+        '<div class="qbucket-log">' +
+          '<span class="money"><input type="text" inputmode="decimal" placeholder="+$0" data-qadd="' + b.id + '" aria-label="Log purchase for ' + esc(b.name) + '" /></span>' +
+          '<button type="button" class="btn primary" data-act="qspend-add" data-id="' + b.id + '">+ Log</button>' +
+          '<span class="subtle" style="font-size:0.75rem;margin-left:auto">Cap:</span>' +
+          '<span class="money"><input type="text" inputmode="decimal" data-bind="qcap-' + b.id + '" data-money="money" value="' + esc(fieldText(b.budget, false, false)) + '" aria-label="Monthly cap for ' + esc(b.name) + '" /></span>' +
+        '</div></div>';
+    }).join("");
+    return '<section class="qspend full" aria-labelledby="qs-h">' +
+      '<div class="qspend-top"><div><h2 id="qs-h">This month\'s variable spend</h2>' +
+        '<p class="hint" style="margin:0.15rem 0 0">Total logged: <strong>' + fmtCompact(totalSpent) + '</strong> of ' + fmtCompact(totalBudget) + ' cap</p></div>' +
+        '<button type="button" class="btn ghost" style="height:2.1rem;font-size:0.78rem" data-act="qspend-reset">Reset month</button></div>' +
+      rows + '</section>';
+  }
+
+  function togetherHTML(s) {
+    const hh = s.household;
+    const netPos = hh.netMonthly >= 0;
+    const rate = hh.incomeMonthly > 0 ? hh.netMonthly / hh.incomeMonthly : null;
+    let sub = fmtCompact(Math.abs(hh.netYearly)) + (netPos ? " a year" : " short a year");
+    if (rate !== null) sub += " · " + (netPos ? Math.round(rate * 100) + "% of take-home" : Math.round(-rate * 100) + "% more than take-home");
+    let deltaTag = "";
+    if (state.sandbox && state.realBaselineNet !== null) {
+      const d = hh.netMonthly - state.realBaselineNet;
+      if (Math.abs(d) >= 0.5) {
+        deltaTag = '<p class="delta">What-If delta: ' + (d > 0 ? "+" : MINUS) + fmtCompact(Math.abs(d)) + ' / mo</p>';
+      }
+    }
+    const hero = '<section class="hero full ' + (netPos ? "pos" : "neg") + '" aria-labelledby="hero-k">' +
+      '<p class="kicker" id="hero-k">' + (netPos ? "Left over each month" : "Short each month") + '</p>' +
+      '<p class="num">' + fmtCompact(Math.abs(hh.netMonthly)) + '<span> / mo</span></p>' +
+      '<p class="sub">' + sub + '</p>' + deltaTag + '</section>';
+
+    const checkStrip = state.settings.checklistMode && s.checklist.total > 0
+      ? '<section class="check-strip full" aria-label="Monthly bill checklist">' +
+          '<div class="stat"><strong>' + s.checklist.paid + ' / ' + s.checklist.total + '</strong> bills paid · ' +
+          '<span class="muted">' + fmtCompact(s.checklist.unpaidAmt) + ' remaining</span></div>' +
+          '<button type="button" class="btn ghost" style="height:2.2rem;font-size:0.82rem" data-act="reset-paid">Reset month</button>' +
+        '</section>'
+      : "";
+
+    return '<div class="dash">' + hero + quickSpendHTML() + checkStrip + nudgeHTML(s) +
+      '<div class="col">' + cashHTML(s) + peopleHTML(s) + carryHTML(s) + '</div>' +
+      '<div class="col">' + catsHTML(s) + billsHTML(s) + calloutsHTML(s) + totalsHTML(s) + '</div>' +
+      '</div>';
+  }
+
+  function nudgeHTML(s) {
+    if (!s.missing.length) return "";
+    const shown = s.missing.slice(0, 8);
+    const chips = shown.map(function (it) {
+      return '<button type="button" class="chip" data-act="goto" data-focus="amt" data-id="' + it.id + '" data-fk="nudge-' + it.id + '">' +
+        '<span class="dot dot-' + it.owner + '"></span>' + esc(itemLabel(it)) + '</button>';
+    }).join("");
+    const more = s.missing.length > shown.length ? '<span class="more">+' + (s.missing.length - shown.length) + ' more</span>' : "";
+    return '<section class="nudge full" aria-label="Rows still at $0">' +
+      '<p><strong>Still $0 — not counted yet.</strong> Add an amount, or a note if $0 is right.</p>' +
+      '<div class="chips">' + chips + more + '</div></section>';
+  }
+
+  function mixHTML(s) {
+    const hh = s.household;
+    if (!(hh.incomeMonthly > 0)) return "";
+    const sav = Math.max(0, hh.netMonthly);
+    const denom = Math.max(hh.incomeMonthly, hh.expenseMonthly);
+    const parts = [
+      { cls: "mix-hh", label: "Household", val: hh.householdBillsMonthly },
+      { cls: "mix-per", label: "Personal", val: hh.personalMonthly },
+      { cls: "mix-sub", label: "Subs", val: hh.subsMonthly },
+      { cls: "mix-sav", label: "Saved", val: sav },
+    ].filter(function (p) { return p.val > 0; });
+    if (!parts.length) return "";
+    const bar = parts.map(function (p) { return '<span class="' + p.cls + '" style="flex-grow:' + p.val + '"></span>'; }).join("");
+    const legend = parts.map(function (p) {
+      return '<span><i class="mix-dot ' + p.cls + '"></i>' + p.label + ' ' + Math.round((p.val / denom) * 100) + '%</span>';
+    }).join("");
+    return '<div class="mix"><div class="mix-bar" aria-hidden="true">' + bar + '</div><div class="mix-legend">' + legend + '</div></div>';
+  }
+
+  function cashHTML(s) {
+    const hh = s.household;
+    const max = Math.max(hh.incomeMonthly, hh.expenseMonthly, 1);
+    function flow(label, amount, tone) {
+      const w = amount > 0 ? Math.max((amount / max) * 100, 3) : 0;
+      return '<div class="flow"><div class="flow-head"><span class="muted">' + label + '</span><span class="tabular">' + fmt(amount) + '</span></div>' +
+        '<div class="track"><div class="fill fill-' + tone + '" style="width:' + w.toFixed(2) + '%"></div></div></div>';
+    }
+    return '<section aria-labelledby="cash-h"><h2 id="cash-h">Cash flow</h2>' +
+      flow("In", hh.incomeMonthly, "in") + flow("Out", hh.expenseMonthly, "out") +
+      '<p class="hint">Paychecks ' + fmtCompact(hh.wageMonthly) + (hh.sideMonthly > 0 ? " · side income " + fmtCompact(hh.sideMonthly) : "") + '</p>' +
+      mixHTML(s) + '</section>';
+  }
+
+  function peopleHTML(s) {
+    function card(t) {
+      const pos = t.netMonthly >= 0;
+      return '<button type="button" class="person-card ' + t.id + '" data-act="view" data-view="' + t.id + '" data-fk="card-' + t.id + '">' +
+        '<span class="name-row"><span class="dot dot-' + t.id + '"></span><strong>' + esc(t.name) + '</strong>' + iconChevron() + '</span>' +
+        '<span class="mini">' +
+          '<span>In</span><span>' + fmt(t.incomeMonthly) + '</span>' +
+          '<span>Out</span><span>' + fmt(t.expenseMonthly) + '</span>' +
+          '<span class="sub">of that, household bills</span><span class="sub">' + fmt(t.householdBillsMonthly) + '</span>' +
+          '<span class="net">Net</span><span class="net ' + (pos ? "c-pos" : "c-neg") + '">' + fmt(t.netMonthly) + '</span>' +
+        '</span></button>';
+    }
+    return '<section aria-labelledby="ppl-h"><h2 id="ppl-h">Each person</h2><div class="people">' +
+      card(s.people.you) + card(s.people.partner) + '</div></section>';
+  }
+
+  function shareRow(label, youShare, partnerShare, youName, partnerName) {
+    const p = pctPair(youShare, partnerShare);
+    const has = youShare + partnerShare > 0;
+    const bars = has
+      ? (p[0] > 0 ? '<span class="s-you" style="flex-grow:' + youShare + '"></span>' : "") +
+        (p[1] > 0 ? '<span class="s-partner" style="flex-grow:' + partnerShare + '"></span>' : "")
+      : "";
+    return '<div class="share"><div class="share-head"><span class="muted">' + label + '</span>' +
+      '<span class="share-legend"><span class="you-ink">' + esc(youName) + " " + p[0] + '%</span><span class="sep" aria-hidden="true">·</span>' +
+      '<span class="partner-ink">' + esc(partnerName) + " " + p[1] + '%</span></span></div>' +
+      '<div class="share-track" aria-hidden="true">' + bars + '</div></div>';
+  }
+
+  function carryHTML(s) {
+    const hh = s.household;
+    const you = s.people.you;
+    const partner = s.people.partner;
+    const lead = hh.householdBillsMonthly > 0
+      ? 'Household bills come to <strong>' + fmtCompact(hh.householdBillsMonthly) + ' / mo</strong>. Personal costs and subscriptions stay out of this, and shared rows count half each.'
+      : "No household bills yet. Add rent, utilities and groceries on either person's page.";
+    return '<section aria-labelledby="carry-h"><h2 id="carry-h" style="margin-bottom:0.3rem">Who carries the house</h2>' +
+      '<p class="hint" style="margin:0 0 1rem">' + lead + '</p>' +
+      shareRow("Take-home", you.incomeShare, partner.incomeShare, you.name, partner.name) +
+      shareRow("Household bills", you.billShare, partner.billShare, you.name, partner.name) +
+      settleHTML(s) + '</section>';
+  }
+
+  function settleHTML(s) {
+    const hh = s.household;
+    if (!(hh.householdBillsMonthly > 0)) return "";
+    const sp = s.split;
+    const you = s.people.you;
+    const partner = s.people.partner;
+    const seg = segHTML("split", [["separate", "Separate"], ["income", "By income"], ["even", "50 / 50"], ["custom", "Custom"]], sp.mode, null, null, "How to split household bills");
+    const customSlider = sp.mode === "custom"
+      ? '<div class="custom-split">' +
+          '<span class="you-ink">' + esc(you.name) + ' ' + sp.customPct + '%</span>' +
+          '<input type="range" min="0" max="100" step="5" value="' + sp.customPct + '" data-act="custom-split" data-fk="custom-split" aria-label="Custom split percentage for ' + esc(you.name) + '" />' +
+          '<span class="partner-ink">' + esc(partner.name) + ' ' + (100 - sp.customPct) + '%</span>' +
+        '</div>'
+      : "";
+    let body;
+    if (sp.mode === "separate") {
+      const pBills = pctPair(you.householdBillsMonthly, partner.householdBillsMonthly);
+      const youList = state.items.filter(function (it) { return it.kind === "expense" && it.owner === "you" && Number(it.amount) > 0; }).map(function (it) { return itemLabel(it); }).slice(0, 4).join(", ");
+      const partList = state.items.filter(function (it) { return it.kind === "expense" && it.owner === "partner" && Number(it.amount) > 0; }).map(function (it) { return itemLabel(it); }).slice(0, 4).join(", ");
+      body = '<p class="settle-k">Separate bill ownership</p>' +
+        '<p class="settle-v">No monthly transfer needed</p>' +
+        '<p class="settle-explain">You each cover your own assigned bills directly — tap By income or 50 / 50 anytime to check balance.</p>' +
+        '<table class="settle-t"><thead><tr><th scope="col"><span class="sr">Person</span></th><th scope="col">Covers</th><th scope="col">Share</th></tr></thead><tbody>' +
+          '<tr><td><span class="who-cell"><span class="dot dot-you"></span>' + esc(you.name) + '</span>' + (youList ? '<div class="subtle" style="font-size:0.74rem;margin-top:0.1rem">' + esc(youList) + '</div>' : '') + '</td>' +
+            '<td><strong>' + fmtCompact(you.householdBillsMonthly) + '</strong></td><td>' + pBills[0] + '%</td></tr>' +
+          '<tr><td><span class="who-cell"><span class="dot dot-partner"></span>' + esc(partner.name) + '</span>' + (partList ? '<div class="subtle" style="font-size:0.74rem;margin-top:0.1rem">' + esc(partList) + '</div>' : '') + '</td>' +
+            '<td><strong>' + fmtCompact(partner.householdBillsMonthly) + '</strong></td><td>' + pBills[1] + '%</td></tr>' +
+        '</tbody></table>';
+    } else if (sp.needsIncome) {
+      body = '<p class="settle-msg">Add take-home pay on each person\'s page to split by income.</p>';
+    } else {
+      const amt = Math.abs(sp.diff);
+      const afterYou = you.netMonthly + sp.diff;
+      const afterPartner = partner.netMonthly - sp.diff;
+      let head;
+      if (amt < 0.5) {
+        head = '<p class="settle-k">All square</p><p class="settle-v">Nothing to settle</p>' +
+          '<p class="settle-explain">You\'re already covering your exact shares of the ' + fmtCompact(hh.householdBillsMonthly) + ' in household bills.</p>';
+      } else {
+        const from = sp.diff > 0 ? partner : you;
+        const to = sp.diff > 0 ? you : partner;
+        const fromTarget = sp.diff > 0 ? sp.fairPartner : sp.fairYou;
+        head = '<p class="settle-k">Monthly reimbursement</p><p class="settle-v">' +
+          '<span class="' + from.id + '-ink">' + esc(from.name) + '</span><span class="arrow" aria-hidden="true">→</span><span class="sr"> pays </span>' +
+          '<span class="' + to.id + '-ink">' + esc(to.name) + '</span>' +
+          '<span class="amt">' + fmtCompact(amt) + '<small> / mo</small></span></p>' +
+          '<p class="settle-explain">' + esc(from.name) + ' sends ' + esc(to.name) + ' ' + fmtCompact(amt) +
+          '/mo so ' + esc(from.name) + ' covers ' + fmtCompact(fromTarget) + ' of the ' + fmtCompact(hh.householdBillsMonthly) + ' in household bills.</p>';
+      }
+      function fmtDiff(d) {
+        if (Math.abs(d) < 0.5) return '<span class="subtle">$0</span>';
+        return '<span class="' + (d > 0 ? "c-pos" : "c-neg") + '">' + (d > 0 ? "+" : MINUS) + fmtCompact(Math.abs(d)) + '</span>';
+      }
+      function row(t, fair) {
+        const d = t.householdBillsMonthly - fair;
+        return '<tr><td><span class="who-cell"><span class="dot dot-' + t.id + '"></span>' + esc(t.name) + '</span></td>' +
+          '<td>' + fmtCompact(fair) + '</td><td>' + fmtCompact(t.householdBillsMonthly) + '</td><td>' + fmtDiff(d) + '</td></tr>';
+      }
+      function leftText(t, v) {
+        const self = t.name.toLowerCase() === "you";
+        if (v >= 0) return (self ? "you keep " : esc(t.name) + " keeps ") + "<strong>" + fmtCompact(v) + "</strong>";
+        return (self ? "you're " : esc(t.name) + " is ") + "<strong>" + fmtCompact(-v) + "</strong> short";
+      }
+      let squeeze = "";
+      const squeezedPerson = afterPartner < 200 && afterYou > 500 ? partner : (afterYou < 200 && afterPartner > 500 ? you : null);
+      if (squeezedPerson && sp.mode !== "income" && hh.incomeMonthly > 0) {
+        squeeze = '<div class="squeeze"><span>Tight squeeze: this leaves ' + esc(squeezedPerson.name) + ' with ' +
+          fmtCompact(squeezedPerson.id === "you" ? afterYou : afterPartner) + '/mo.</span>' +
+          '<button type="button" data-act="split" data-val="income">Try By income</button></div>';
+      }
+      const colLabel = sp.mode === "income" ? "Target" : sp.mode === "custom" ? "Target" : "Half each";
+      body = customSlider + head + '<table class="settle-t"><thead><tr><th scope="col"><span class="sr">Person</span></th><th scope="col">' +
+        colLabel + '</th><th scope="col">Paying</th><th scope="col">Over / Under</th></tr></thead><tbody>' +
+        row(you, sp.fairYou) + row(partner, sp.fairPartner) + '</tbody></table>' +
+        (amt >= 0.5
+          ? '<p class="settle-after">After evening out, ' + leftText(you, afterYou) + " and " +
+            leftText(partner, afterPartner) + " each month.</p>"
+          : "") + squeeze;
+    }
+    return '<div class="settle"><div class="settle-top"><h3>Fair split</h3>' + seg + '</div>' + body + '</div>';
+  }
+
+  function catsHTML(s) {
+    if (!s.categories.length) return "";
+    const rows = s.categories.map(function (row) {
+      const open = state.openCat === row.category;
+      const drill = open
+        ? '<ul class="cat-items">' + row.items.map(function (entry) {
+            const it = entry.item;
+            return '<li><button type="button" data-act="goto" data-id="' + it.id + '" data-fk="catitem-' + it.id + '">' +
+              '<span class="bill-name"><span class="dot dot-' + it.owner + '"></span><span>' + esc(itemLabel(it)) + '</span></span>' +
+              '<span class="tabular">' + fmt(entry.monthly) + '</span></button></li>';
+          }).join("") + '</ul>'
+        : "";
+      return '<li><button type="button" class="cat-btn" data-act="toggle-cat" data-val="' + row.category + '" data-fk="cat-' + row.category + '" aria-expanded="' + open + '">' +
+        '<div class="cat-head"><span>' + esc(CATEGORY_LABEL[row.category] || row.category) + '</span>' +
+        '<span class="tabular muted">' + fmt(row.monthly) + '<span class="pct">' + Math.round(row.share * 100) + '%</span></span></div>' +
+        '<div class="track thin"><div class="fill fill-cat" style="width:' + Math.max(row.share * 100, 2).toFixed(2) + '%"></div></div>' +
+        '</button>' + drill + '</li>';
+    }).join("");
+    return '<section aria-labelledby="cats-h"><h2 id="cats-h">Where it goes</h2><ul class="cat-list">' + rows + '</ul></section>';
+  }
+
+  function billsHTML(s) {
+    if (!s.topOutflows.length) return "";
+    const rows = s.topOutflows.map(function (row) {
+      const it = row.item;
+      return '<li><button type="button" class="bill-row" data-act="goto" data-id="' + it.id + '" data-fk="bill-' + it.id + '">' +
+        '<span class="bill-name"><span class="dot dot-' + it.owner + '"></span><span>' + esc(itemLabel(it)) + '</span></span>' +
+        '<span class="tabular" style="font-size:0.9rem">' + fmt(row.monthly) + '</span></button></li>';
+    }).join("");
+    return '<section aria-labelledby="bills-h"><h2 id="bills-h">Biggest bills</h2><ul class="bill-list">' + rows + '</ul></section>';
+  }
+
+  function calloutsHTML(s) {
+    let html = "";
+    if (s.yearly.count > 0) {
+      html += '<div class="callout plain"><p class="k">Once-a-year charges</p><p class="v">' + fmtCompact(s.yearly.total) + ' a year</p>' +
+        '<p class="hint">' + s.yearly.count + (s.yearly.count === 1 ? " charge bills" : " charges bill") + ' yearly. Put ' + fmtCompact(s.yearly.total / 12) +
+        ' a month aside and they\'re covered when they come due.</p></div>';
+    }
+    if (s.household.yearly401k > 0) {
+      html += '<div class="callout"><p class="k">Into 401(k), at this pace</p><p class="v">' + fmtCompact(s.household.yearly401k) + ' a year</p>' +
+        '<p class="hint">From hourly wage, hours, and contribution rate — counted on top of take-home.</p></div>';
+    }
+    return html ? '<div class="callouts">' + html + '</div>' : "";
+  }
+
+  function totalsHTML(s) {
+    const hh = s.household;
+    const tone = hh.netMonthly >= 0 ? "c-pos" : "c-neg";
+    return '<section aria-labelledby="hht-h"><h2 id="hht-h">Household totals</h2>' +
+      '<table class="totals"><thead><tr><th><span class="sr">Line</span></th><th scope="col">Monthly</th><th scope="col">Yearly</th></tr></thead><tbody>' +
+      '<tr><td>Take-home</td><td>' + fmt(hh.incomeMonthly) + '</td><td>' + fmt(hh.incomeYearly) + '</td></tr>' +
+      '<tr><td>Outflow</td><td>' + fmt(hh.expenseMonthly) + '</td><td>' + fmt(hh.expenseYearly) + '</td></tr>' +
+      '<tr class="net"><td>Net</td><td class="' + tone + '">' + fmt(hh.netMonthly) + '</td><td class="' + tone + '">' + fmt(hh.netYearly) + '</td></tr>' +
+      '</tbody></table></section>';
+  }
+
+  // ---- Person View ----------------------------------------------------------
+
+  function totalsHeading(name, id) {
+    const label = (name || "").trim() || (id === "you" ? "You" : "Partner");
+    if (id === "you" && label.toLowerCase() === "you") return "Your totals";
+    if (label.slice(-1).toLowerCase() === "s") return label + "' totals";
+    return label + "'s totals";
+  }
+
+  function grossText(person) {
+    const gross = grossWeekly(person);
+    const k = yearly401kParts(person);
+    const parts = [];
+    if (gross !== null) parts.push("Gross " + fmt(gross) + " / wk");
+    if (k.emp > 0) {
+      const periods = PAY_CADENCE_PERIODS[person.income.payCadence] || 52;
+      const perCheck = k.emp / periods;
+      const cadenceShort = person.income.payCadence === "monthly" ? "/mo" : person.income.payCadence === "biweekly" ? "/2wk" : person.income.payCadence === "semimonthly" ? "/check" : "/wk";
+      parts.push("401(k) " + fmt(perCheck) + cadenceShort + (k.match > 0 ? " + " + fmtCompact(k.match) + "/yr match" : "") + " (" + fmtCompact(k.total) + "/yr)");
+    } else if (k.match > 0) {
+      parts.push("401(k) match " + fmtCompact(k.match) + "/yr");
+    }
+    return parts.join(" · ");
+  }
+
+  function paystubBreakdownHTML(person) {
+    const grossWk = grossWeekly(person);
+    const periods = PAY_CADENCE_PERIODS[person.income.payCadence] || 52;
+    const netPerPeriod = Math.max(0, Number(person.income.payNet) || 0);
+    if (grossWk === null || !(netPerPeriod > 0)) return "";
+    const grossPerPeriod = (grossWk * 52) / periods;
+    const kEmpPerPeriod = yearly401kParts(person).emp / periods;
+    const taxEst = Math.max(0, grossPerPeriod - netPerPeriod - kEmpPerPeriod);
+    const denom = Math.max(grossPerPeriod, netPerPeriod + kEmpPerPeriod);
+    if (!(denom > 0)) return "";
+    const netPct = Math.round((netPerPeriod / denom) * 100);
+    const kPct = Math.round((kEmpPerPeriod / denom) * 100);
+    const taxPct = Math.max(0, 100 - netPct - kPct);
+    const labelMap = { weekly: "per week", biweekly: "per biweekly check", semimonthly: "per paycheck", monthly: "per month" };
+    return '<div class="pay-break">' +
+      '<div class="pay-break-top"><span>Paystub breakdown (' + (labelMap[person.income.payCadence] || "per check") + ')</span><strong>Gross ' + fmt(grossPerPeriod) + '</strong></div>' +
+      '<div class="pay-bar" aria-hidden="true">' +
+        (netPerPeriod > 0 ? '<span class="pb-net" style="flex-grow:' + netPerPeriod + '"></span>' : "") +
+        (kEmpPerPeriod > 0 ? '<span class="pb-401k" style="flex-grow:' + kEmpPerPeriod + '"></span>' : "") +
+        (taxEst > 0 ? '<span class="pb-tax" style="flex-grow:' + taxEst + '"></span>' : "") +
+      '</div>' +
+      '<div class="pay-legend">' +
+        '<span><i class="mix-dot pb-net"></i>Net ' + fmt(netPerPeriod) + ' (' + netPct + '%)</span>' +
+        (kEmpPerPeriod > 0 ? '<span><i class="mix-dot pb-401k"></i>401(k) ' + fmt(kEmpPerPeriod) + ' (' + kPct + '%)</span>' : "") +
+        (taxEst > 0 ? '<span><i class="mix-dot pb-tax"></i>Taxes & other ' + fmt(taxEst) + ' (' + taxPct + '%)</span>' : "") +
+      '</div></div>';
+  }
+
+  function moneyInput(bind, value, aria, o) {
+    o = o || {};
+    const shown = fieldText(value, o.plain, o.blankZero);
+    return '<input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false"' +
+      (shown.length >= 10 ? ' class="long"' : "") +
+      ' enterkeyhint="' + (o.enter || "done") + '" id="f-' + bind + '" data-money="' + (o.plain ? "plain" : "money") + '"' +
+      (o.blankZero ? ' data-blank-zero="1"' : "") + ' data-bind="' + bind + '" data-fk="' + bind + '"' +
+      ' aria-label="' + esc(aria) + '" placeholder="' + (o.plain ? "0" : "$0") + '" value="' + esc(shown) + '" />';
+  }
+
+  function rowMeta(it) {
+    const parts = [];
+    if (it.kind !== "subscription") parts.push(CATEGORY_LABEL[it.category] || "Other");
+    if (it.dueDay) parts.push("Due " + ordinal(it.dueDay));
+    if (it.cadence !== "monthly" && Number(it.amount)) parts.push("≈ " + fmt(monthlyOf(it.amount, it.cadence)) + " / mo");
+    const note = (it.note || "").trim();
+    if (note && !CADENCE_NOTE[it.cadence].test(note)) parts.push(note);
+    return parts.join(" · ");
+  }
+
+  function amountAria(it) { return itemLabel(it) + " amount " + CADENCE_PER[it.cadence]; }
+
+  function itemHTML(it) {
+    const open = state.openId === it.id;
+    const named = !!(it.name || "").trim();
+    const showCheck = state.settings.checklistMode;
+    const paidCls = showCheck && it.paid ? " paid" : "";
+    return '<li class="item' + (open ? " open" : "") + paidCls + '" data-row="' + it.id + '">' +
+      '<div class="item-line">' +
+        (showCheck
+          ? '<button type="button" class="paid-btn' + (it.paid ? " on" : "") + '" data-act="toggle-paid" data-id="' + it.id + '" aria-pressed="' + (!!it.paid) + '" aria-label="Mark ' + esc(itemLabel(it)) + ' paid">' +
+              (it.paid ? iconCheck() : "") + '</button>'
+          : "") +
+        '<button type="button" class="item-head" data-act="toggle" data-id="' + it.id + '" aria-expanded="' + open + '" aria-controls="d-' + it.id + '" data-fk="head-' + it.id + '">' +
+          '<span class="item-name-wrap">' + iconChevron("item-chev") + '<span class="item-name' + (named ? "" : " blank") + '" data-label="' + it.id + '">' + esc(itemLabel(it)) + '</span></span>' +
+          '<span class="item-meta" data-meta="' + it.id + '">' + esc(rowMeta(it)) + '</span>' +
+        '</button>' +
+        '<label class="money" for="f-amt-' + it.id + '">' +
+          moneyInput("amt-" + it.id, it.amount, amountAria(it), { blankZero: true }) +
+          '<span class="per">' + CADENCE_SHORT[it.cadence] + '</span></label>' +
+      '</div>' +
+      '<div class="item-detail" id="d-' + it.id + '"' + (open ? "" : " hidden") + '>' + detailHTML(it) + '</div>' +
+    '</li>';
+  }
+
+  function detailHTML(it) {
+    const id = it.id;
+    const cats = CATEGORIES.filter(function (c) { return c !== "subscriptions" || it.category === "subscriptions"; }).map(function (c) {
+      return '<option value="' + c + '"' + (it.category === c ? " selected" : "") + '>' + CATEGORY_LABEL[c] + '</option>';
+    }).join("");
+    return '<div class="field"><label class="fl" for="f-name-' + id + '">Name</label>' +
+        '<input class="text-in" type="text" id="f-name-' + id + '" data-bind="name-' + id + '" data-fk="name-' + id + '" value="' + esc(it.name) + '"' +
+        ' placeholder="What is it?" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" /></div>' +
+      '<div class="field"><span class="fl" id="l-cad-' + id + '">Every</span>' +
+        segHTML("cad", CADENCES.map(function (c) { return [c, CADENCE_WORD[c]]; }), it.cadence, id, "l-cad-" + id) + '</div>' +
+      '<div class="field"><span class="fl" id="l-own-' + id + '">Paid by</span>' +
+        segHTML("owner", [["you", displayName("you"), "t-you", "you"], ["partner", displayName("partner"), "t-partner", "partner"], ["shared", "Both", "t-shared"]], it.owner, id, "l-own-" + id) + '</div>' +
+      '<div class="field"><span class="fl" id="l-kind-' + id + '">Counts as</span>' +
+        segHTML("kind", KINDS.map(function (k) { return [k, KIND_SEG[k]]; }), it.kind, id, "l-kind-" + id) + '</div>' +
+      '<div class="field field-row">' +
+        (it.kind !== "subscription"
+          ? '<div><label class="fl" for="f-cat-' + id + '">Category</label><span class="sel-wrap"><select class="sel" id="f-cat-' + id + '" data-cat="' + id + '" data-fk="cat-' + id + '">' + cats + '</select></span></div>'
+          : "") +
+        '<div><label class="fl" for="f-due-' + id + '">Due day (1–31)</label>' +
+          '<input class="text-in" type="text" inputmode="numeric" id="f-due-' + id + '" data-bind="due-' + id + '" data-fk="due-' + id + '" value="' + (it.dueDay || "") + '" placeholder="Optional" /></div>' +
+      '</div>' +
+      '<div class="field"><label class="fl" for="f-note-' + id + '">Note</label>' +
+        '<input class="text-in" type="text" id="f-note-' + id + '" data-bind="note-' + id + '" data-fk="note-' + id + '" value="' + esc(it.note) + '"' +
+        ' placeholder="Optional note" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" /></div>' +
+      '<div class="detail-foot">' +
+        '<button type="button" class="btn danger" data-act="del" data-id="' + id + '" data-fk="del-' + id + '">' + iconTrash() + 'Remove</button>' +
+        '<button type="button" class="btn primary" data-act="done" data-id="' + id + '" data-fk="done-' + id + '">Done</button>' +
+      '</div>';
+  }
+
+  function sortItems(rows) {
+    if (state.sort === "amount") return rows.slice().sort(function (a, b) { return monthlyOf(b.amount, b.cadence) - monthlyOf(a.amount, a.cadence); });
+    if (state.sort === "name") return rows.slice().sort(function (a, b) { return itemLabel(a).localeCompare(itemLabel(b)); });
+    if (state.sort === "due") return rows.slice().sort(function (a, b) { return (a.dueDay || 99) - (b.dueDay || 99); });
+    return rows;
+  }
+
+  function listSection(kind, owner, pool) {
+    if (state.filter !== "all" && state.filter !== "unpaid" && state.filter !== kind) return "";
+    let rows = pool.filter(function (it) { return it.kind === kind; });
+    if (state.filter === "unpaid") rows = rows.filter(function (it) { return !it.paid && Number(it.amount) > 0; });
+    rows = sortItems(rows);
+    const isShared = owner === "shared";
+    if (isShared && !rows.length) return "";
+    const monthly = rows.reduce(function (a, it) { return a + monthlyOf(it.amount, it.cadence); }, 0);
+    const key = kind + ":" + owner;
+    const hid = "h-" + kind + "-" + owner;
+    const blurb = isShared ? "Counted half for each of you." : KIND_BLURB[kind];
+    return '<section class="section" aria-labelledby="' + hid + '">' +
+      '<div class="list-head"><h2 id="' + hid + '">' + (isShared ? KIND_SHARED_TITLE[kind] : KIND_TITLE[kind]) + '</h2>' +
+        (rows.length
+          ? '<p class="list-sum"><span><strong data-sub="' + key + '">' + fmt(monthly) + '</strong> / mo</span>' +
+            '<span class="yr" data-suby="' + key + '">' + fmtCompact(monthly * 12) + ' / yr</span></p>'
+          : "") + '</div>' +
+      (blurb ? '<p class="hint list-blurb">' + blurb + '</p>' : "") +
+      '<ul class="card items">' + (rows.length ? rows.map(itemHTML).join("") : '<li class="empty">Nothing here yet.</li>') +
+        '<li class="add-row"><button type="button" class="add ' + owner + '" data-act="add" data-kind="' + kind + '" data-owner="' + owner + '" data-fk="add-' + kind + '-' + owner + '">' +
+        iconPlus() + KIND_ADD[kind] + '</button></li>' +
+      '</ul></section>';
+  }
+
+  function personHTML(pid, s) {
+    const person = state.people[pid];
+    const t = s.people[pid];
+    const inc = person.income;
+    const netPos = t.netMonthly >= 0;
+    const tone = netPos ? "c-pos" : "c-neg";
+    const mine = state.items.filter(function (it) { return it.owner === pid; });
+    const shared = state.items.filter(function (it) { return it.owner === "shared"; });
+    function incRow(field, label, sub, o) {
+      const bind = "inc-" + pid + "-" + field;
+      return '<label class="row" for="f-' + bind + '"><span class="rl">' + label + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</span>' +
+        '<span class="money">' +
+        moneyInput(bind, inc[field], label, { plain: o.plain, enter: o.enter }) +
+        (o.suffix ? '<span class="affix">' + o.suffix + '</span>' : "") + '</span></label>';
+    }
+    const payCadenceRow = '<div class="cad-row"><span class="fl" id="l-paycad-' + pid + '">Pay schedule</span>' +
+      segHTML("paycad", PAY_CADENCES.map(function (c) { return [c, PAY_CADENCE_LABEL[c]]; }), inc.payCadence, pid, "l-paycad-" + pid) + '</div>';
+
+    const filters = [["all", "All"], ["expense", "Household"], ["personal", "Personal"], ["subscription", "Subs"]];
+    if (state.settings.checklistMode) filters.push(["unpaid", "Unpaid"]);
+    const toolbar = '<div class="toolbar">' +
+      '<div class="filter-chips">' + filters.map(function (f) {
+        return '<button type="button" class="fchip' + (state.filter === f[0] ? " on" : "") + '" data-act="filter" data-val="' + f[0] + '">' + f[1] + '</button>';
+      }).join("") + '</div>' +
+      '<div class="tool-right">' +
+        '<button type="button" class="fchip' + (state.settings.checklistMode ? " on" : "") + '" data-act="toggle-checklist">' +
+          (state.settings.checklistMode ? "✓ Checklist" : "Checklist") + '</button>' +
+        '<select class="mini-sel" data-act="sort" aria-label="Sort items">' +
+          '<option value="manual"' + (state.sort === "manual" ? " selected" : "") + '>Sort: Default</option>' +
+          '<option value="amount"' + (state.sort === "amount" ? " selected" : "") + '>Sort: Highest</option>' +
+          '<option value="due"' + (state.sort === "due" ? " selected" : "") + '>Sort: Due day</option>' +
+          '<option value="name"' + (state.sort === "name" ? " selected" : "") + '>Sort: A–Z</option>' +
+        '</select>' +
+      '</div></div>';
+
+    return '<div class="person">' +
+      '<input class="name-input" type="text" id="f-pname-' + pid + '" data-bind="pname-' + pid + '" data-fk="pname-' + pid + '" maxlength="24" aria-label="Name"' +
+      ' autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"' +
+      ' placeholder="' + (pid === "you" ? "Your name" : "Partner's name") + '" value="' + esc(person.name) + '" />' +
+      '<section class="section" aria-labelledby="inc-h"><div class="sec-toggle-head"><h2 id="inc-h" class="' + (pid === "you" ? "you-ink" : "partner-ink") + '">Income</h2>' +
+        '<button type="button" class="collapse-btn" data-act="toggle-income">' + (state.incomeCollapsed ? "Edit income" : "Hide income") + '</button></div>' +
+        (state.incomeCollapsed
+          ? '<button type="button" class="income-summary-bar" data-act="toggle-income">' +
+              '<span>Take-home <strong>' + fmtCompact(t.incomeMonthly) + ' / mo</strong></span>' +
+              '<span class="muted">' + (yearly401k(person) > 0 ? '401(k) ' + fmtCompact(yearly401k(person) / 12) + '/mo' : 'Tap to edit') + '</span>' +
+            '</button></section>'
+          : '<div class="card rows">' +
+          incRow("hourlyWage", "Hourly wage", "optional — used for 401(k) estimate", { enter: "next" }) +
+          incRow("hoursPerWeek", "Hours per week", "", { plain: true, enter: "next" }) +
+          payCadenceRow +
+          incRow("payNet", PAY_CADENCE_TITLE[inc.payCadence] || "Take-home pay", "after tax & 401(k)", { enter: "next" }) +
+          (state.avgOpen === pid
+            ? (function () {
+                const nums = parseCheckList(state.avgText);
+                const avg = nums.length ? nums.reduce(function (a, b) { return a + b; }, 0) / nums.length : 0;
+                return '<div class="avg-box"><span class="fl">Paste or type recent net paychecks (space or comma separated)</span>' +
+                  '<div class="avg-row">' +
+                    '<input class="text-in" type="text" data-act="avg-input" data-fk="avg-in" value="' + esc(state.avgText) + '" placeholder="e.g. 1250.00, 1280.50, 1245.25" />' +
+                    '<button type="button" class="btn primary" data-act="avg-apply" data-id="' + pid + '"' + (nums.length ? "" : " disabled") + '>Apply</button>' +
+                    '<button type="button" class="btn ghost" data-act="avg-toggle" data-id="' + pid + '">Close</button>' +
+                  '</div>' +
+                  '<p class="avg-res" data-live="avgRes">' + (nums.length ? 'Average of ' + nums.length + (nums.length === 1 ? ' check' : ' checks') + ': <strong>' + fmt(avg) + '</strong>' : 'Enter 2 or more paychecks to calculate your average.') + '</p></div>';
+              })()
+            : '<div style="padding:0.25rem 1rem 0.55rem;border-bottom:1px solid var(--hair-soft)"><button type="button" class="avg-toggle" data-act="avg-toggle" data-id="' + pid + '">Variable checks? Average recent paychecks</button></div>') +
+          incRow("contrib401kPct", "401(k) contribution", "your % of gross pay", { plain: true, suffix: "%", enter: "next" }) +
+          incRow("employerMatchPct", "Employer 401(k) match", "optional — added to Future trajectory", { plain: true, suffix: "%", enter: "next" }) +
+          incRow("supplementalMonthly", "Side income", "per month", { enter: "done" }) +
+        '</div><p class="hint" data-live="gross">' + esc(grossText(person)) + '</p>' +
+        '<div data-live="payBreak">' + paystubBreakdownHTML(person) + '</div></section>') +
+      toolbar +
+      KINDS.map(function (k) { return listSection(k, pid, mine); }).join("") +
+      KINDS.map(function (k) { return listSection(k, "shared", shared); }).join("") +
+      '<section class="section" aria-labelledby="tot-h"><h2 id="tot-h" class="totals-head"><span class="dot dot-' + pid + '"></span>' +
+        '<span data-live="heading">' + esc(totalsHeading(person.name, pid)) + '</span></h2>' +
+        '<table class="totals"><thead><tr><th><span class="sr">Line</span></th><th scope="col">Monthly</th><th scope="col">Yearly</th></tr></thead><tbody>' +
+        '<tr><td>Income</td><td data-live="incM">' + fmt(t.incomeMonthly) + '</td><td data-live="incY">' + fmt(t.incomeYearly) + '</td></tr>' +
+        '<tr><td>Outflow</td><td data-live="outM">' + fmt(t.expenseMonthly) + '</td><td data-live="outY">' + fmt(t.expenseYearly) + '</td></tr>' +
+        '<tr class="net"><td>Net</td><td data-live="netM" class="' + tone + '">' + fmt(t.netMonthly) + '</td><td data-live="netY" class="' + tone + '">' + fmt(t.netYearly) + '</td></tr>' +
+        '</tbody></table>' +
+        '<div class="person-hero ' + (netPos ? "pos" : "neg") + '" data-live="hero">' +
+          '<div class="big" data-live="heroNum">' + fmtCompact(Math.abs(t.netMonthly)) + ' / mo</div>' +
+          '<div class="cap" data-live="heroCap">' + (netPos ? "left over after everything" : "short each month at this rate") + '</div>' +
+        '</div></section>' +
+    '</div>';
+  }
+
+  // ---- Future View (Goals, Runway, Net Worth, Compound Growth) --------------
+
+  function projectionSVG(startVal, monthlyAdd, ratePct) {
+    const years = [0, 2, 5, 10, 15, 20];
+    const pts = years.map(function (y) { return { y: y, v: futureValue(startVal, monthlyAdd, ratePct, y) }; });
+    const maxV = Math.max(pts[pts.length - 1].v, 1000);
+    const W = 400, H = 135, padL = 8, padR = 8, padT = 14, padB = 22;
+    const coords = pts.map(function (p, i) {
+      const x = padL + (i / (pts.length - 1)) * (W - padL - padR);
+      const y = padT + (1 - p.v / maxV) * (H - padT - padB);
+      return { x: x, y: y, label: p.y === 0 ? "Now" : p.y + "y", val: p.v };
+    });
+    const lineD = coords.map(function (c, i) { return (i === 0 ? "M" : "L") + c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+    const areaD = lineD + " L" + coords[coords.length - 1].x.toFixed(1) + "," + (H - padB) + " L" + coords[0].x.toFixed(1) + "," + (H - padB) + " Z";
+    const dots = coords.map(function (c) {
+      return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.5" fill="var(--jade)" />' +
+        '<text x="' + c.x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" fill="var(--ink-3)">' + c.label + '</text>';
+    }).join("");
+    return '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="20-year wealth projection chart">' +
+      '<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--jade)" stop-opacity="0.32"/><stop offset="100%" stop-color="var(--jade)" stop-opacity="0.02"/></linearGradient></defs>' +
+      '<path d="' + areaD + '" fill="url(#gArea)"/>' +
+      '<path d="' + lineD + '" fill="none" stroke="var(--jade)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      dots + '</svg>';
+  }
+
+  function futureHTML(s) {
+    const f = s.future;
+    const hh = s.household;
+    const ret = state.future.returnPct;
+    const fv = state.futureView;
+
+    const switcher = '<div class="fview-bar full">' +
+      segHTML("fview", [
+        ["together", "Together"],
+        ["you", displayName("you"), "t-you", "you"],
+        ["partner", displayName("partner"), "t-partner", "partner"],
+      ], fv, null, null, "Whose accounts and trajectory to view") + '</div>';
+
+    // ---- Individual Person Future Sub-View ----
+    if (fv === "you" || fv === "partner") {
+      const a = f.byPerson[fv];
+      const pt = s.people[fv];
+      const rawAcc = state.future.accounts[fv];
+      const heroCls = fv === "you" ? "you-hero" : "partner-hero";
+      const poss = totalsHeading(state.people[fv].name, fv).replace(" totals", "");
+
+      const hero = '<section class="hero full ' + heroCls + '" aria-labelledby="nw-k">' +
+        '<p class="kicker" id="nw-k">' + esc(poss) + ' net worth</p>' +
+        '<p class="num" data-flive="nw">' + fmtCompact(a.netWorth) + '</p>' +
+        '<p class="sub" data-flive="nwSub">Assets ' + fmtCompact(a.totalAssets) + ' · Debts ' + fmtCompact(a.totalDebts) + '</p>' +
+        '</section>';
+
+      const runwayPct = Math.min(100, (a.runwayMonths / 6) * 100);
+      const stats = '<div class="stat-grid full">' +
+        '<div class="stat-box"><p class="k">Liquid cash</p><p class="v" data-flive="liquid">' + fmtCompact(a.liquidCash) + '</p>' +
+          '<div class="track thin" style="margin-top:0.45rem"><div class="fill fill-in" style="width:' + runwayPct.toFixed(1) + '%"></div></div>' +
+          '<p class="s" data-flive="runway">' + a.runwayMonths.toFixed(1) + ' mo of personal outflow</p></div>' +
+        '<div class="stat-box"><p class="k">Monthly surplus</p><p class="v ' + (pt.netMonthly >= 0 ? "c-pos" : "c-neg") + '">' + fmtCompact(pt.netMonthly) + '</p>' +
+          '<p class="s">Before any extra investing</p></div>' +
+        '<div class="stat-box"><p class="k">Investing / mo</p><p class="v c-pos" data-flive="mInvest">' + fmtCompact(a.monthlyInvest) + '</p>' +
+          '<p class="s" data-flive="mInvestSub">401(k) ' + fmtCompact(a.monthly401k) + ' + Extra ' + fmtCompact(a.extraInvest) + '</p></div>' +
+      '</div>';
+
+      const projSec = '<section aria-labelledby="proj-h"><h2 id="proj-h">' + esc(poss) + ' wealth trajectory</h2>' +
+        '<div class="chart-card">' +
+          '<label class="extra-inv-row" for="f-extrainv-' + fv + '">' +
+            '<span class="rl">Extra invested / mo<small>Roth IRA, brokerage, etc. (starts at $0 — surplus is not auto-added)</small></span>' +
+            '<span class="money">' + moneyInput("extrainv-" + fv, rawAcc.extraInvestMonthly, "Extra invested per month", { blankZero: true }) + '<span class="per">/mo</span></span>' +
+          '</label>' +
+          '<div class="chart-head"><span class="muted" style="font-size:0.84rem">Starting from <strong data-flive="invStart">' + fmtCompact(a.investable) + '</strong> + <strong data-flive="invRate">' + fmtCompact(a.monthlyInvest) + '/mo</strong></span>' +
+            '<label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:var(--ink-2)">Return <strong>' + ret + '%</strong>' +
+              '<input type="range" min="3" max="12" step="0.5" value="' + ret + '" data-act="ret-rate" style="width:5.5rem;accent-color:var(--jade)" /></label></div>' +
+          projectionSVG(a.investable, a.monthlyInvest, ret) +
+          '<div class="proj-grid">' +
+            [1, 5, 10, 20].map(function (y) {
+              return '<div class="proj-cell"><div class="yr">In ' + y + (y === 1 ? " yr" : " yrs") + '</div>' +
+                '<div class="val">' + fmtShortK(futureValue(a.investable, a.monthlyInvest, ret, y)) + '</div></div>';
+            }).join("") +
+          '</div>' +
+        '</div></section>';
+
+      function nwRow(field, label, sub) {
+        const bind = "nw-" + fv + "-" + field;
+        return '<label class="row" for="f-' + bind + '"><span class="rl">' + label + '<small>' + esc(sub) + '</small></span>' +
+          '<span class="money">' + moneyInput(bind, rawAcc[field], label, { blankZero: true }) + '</span></label>';
+      }
+      const assetsSec = '<section aria-labelledby="assets-h"><div class="list-head"><h2 id="assets-h">' + esc(poss) + ' assets</h2>' +
+        '<p class="list-sum"><strong data-flive="assets">' + fmtCompact(a.totalAssets) + '</strong></p></div>' +
+        '<div class="card rows">' + ASSET_FIELDS.map(function (r) { return nwRow(r[0], r[1], r[2]); }).join("") + '</div></section>';
+
+      const debtsSec = '<section aria-labelledby="debts-h"><div class="list-head"><h2 id="debts-h">' + esc(poss) + ' debts</h2>' +
+        '<p class="list-sum"><strong data-flive="debts">' + fmtCompact(a.totalDebts) + '</strong></p></div>' +
+        '<div class="card rows">' + DEBT_FIELDS.map(function (r) { return nwRow(r[0], r[1], r[2]); }).join("") + '</div></section>';
+
+      // Loans & Debt Payoff Planner (Sallie Mae / Private vs Federal)
+      const loans = rawAcc.loans || [];
+      const strat = rawAcc.debtStrategy || "avalanche";
+      const extraDebt = Number(rawAcc.extraDebtMonthly) || 0;
+      const loanRows = loans.map(function (l) {
+        const badgeLbl = l.kind === "private" ? "Private / Sallie Mae" : l.kind === "federal" ? "Federal" : "Other";
+        return '<div class="loan-card" data-loan="' + l.id + '">' +
+          '<div class="loan-top">' +
+            '<input class="text-in" type="text" data-lbind="name-' + fv + '-' + l.id + '" data-fk="lname-' + l.id + '" value="' + esc(l.name) + '" placeholder="e.g. Sallie Mae Loan 1" />' +
+            '<button type="button" class="loan-badge ' + l.kind + '" data-act="loan-kind" data-id="' + fv + ':' + l.id + '" title="Tap to switch type">' + badgeLbl + '</button>' +
+            '<button type="button" class="btn danger" style="height:2rem;padding:0 0.45rem" data-act="del-loan" data-id="' + fv + ':' + l.id + '" aria-label="Remove loan">' + iconTrash() + '</button>' +
+          '</div>' +
+          '<div class="loan-grid">' +
+            '<div><label for="f-lbal-' + fv + '-' + l.id + '">Balance</label><span class="money">' + moneyInput("lbal-" + fv + "-" + l.id, l.balance, "Loan balance", { blankZero: true }) + '</span></div>' +
+            '<div><label for="f-lapr-' + fv + '-' + l.id + '">APR %</label><span class="money">' + moneyInput("lapr-" + fv + "-" + l.id, l.apr, "Loan APR percent", { plain: true, blankZero: true }) + '<span class="affix">%</span></span></div>' +
+            '<div><label for="f-lmin-' + fv + '-' + l.id + '">Min / mo</label><span class="money">' + moneyInput("lmin-" + fv + "-" + l.id, l.minPay, "Minimum monthly payment", { blankZero: true }) + '</span></div>' +
+          '</div></div>';
+      }).join("");
+
+      let payoffBox = "";
+      if (a.loansTotal > 0) {
+        const baseSim = simulateDebtPayoff(loans, 0, strat);
+        const curSim = simulateDebtPayoff(loans, extraDebt, strat);
+        const altStrat = strat === "avalanche" ? "snowball" : "avalanche";
+        const altSim = simulateDebtPayoff(loans, extraDebt, altStrat);
+        const savedVsMin = Math.max(0, baseSim.totalInterest - curSim.totalInterest);
+        const stratEdge = altSim.totalInterest - curSim.totalInterest;
+        payoffBox = '<div class="payoff-summary">' +
+          '<div class="payoff-bar">' +
+            segHTML("debt-strat", [["avalanche", "Avalanche (High APR)"], ["snowball", "Snowball (Smallest)"]], strat, fv, null, "Debt payoff strategy") +
+            '<label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem">Extra / mo <span class="money" style="height:2.15rem">' +
+              moneyInput("extradebt-" + fv, extraDebt, "Extra monthly debt payment", { blankZero: true }) + '</span></label>' +
+          '</div>' +
+          '<div class="payoff-stats">' +
+            '<div class="pstat"><div class="k">Debt-free target</div><div class="v">' + esc(curSim.dateStr) + '</div></div>' +
+            '<div class="pstat"><div class="k">Total interest</div><div class="v">' + fmtCompact(curSim.totalInterest) + '</div></div>' +
+            '<div class="pstat"><div class="k">Interest saved</div><div class="v c-pos">' + fmtCompact(savedVsMin) + '</div></div>' +
+          '</div>' +
+          (stratEdge > 50 ? '<p class="hint" style="margin-top:0.55rem"><strong>' + (strat === "avalanche" ? "Avalanche" : "Snowball") + '</strong> saves <strong>' + fmtCompact(stratEdge) + '</strong> more in interest than ' + (altStrat === "avalanche" ? "Avalanche" : "Snowball") + '.</p>' : '') +
+        '</div>';
+      }
+
+      const loansSec = '<section aria-labelledby="loans-h"><div class="list-head"><h2 id="loans-h">' + esc(poss) + ' student loans & debt payoff</h2>' +
+        (a.loansTotal > 0 ? '<p class="list-sum"><strong>' + fmtCompact(a.loansTotal) + '</strong><span class="yr">Min ' + fmtCompact(a.loansMinPay) + ' / mo</span></p>' : '') + '</div>' +
+        '<p class="hint list-blurb">Add Sallie Mae (Private) and Federal loans with APRs to compare Avalanche vs. Snowball payoff. Tap the type badge to toggle Private / Federal.</p>' +
+        '<div class="card">' + (loanRows || '<p class="empty">No itemized loans yet — tap below to add Sallie Mae or Federal loans.</p>') +
+        '<div class="add-row"><button type="button" class="add ' + fv + '" data-act="add-loan" data-id="' + fv + '">' + iconPlus() + 'Add loan</button></div>' +
+        payoffBox + '</div></section>';
+
+      return '<div class="dash">' + switcher + hero + stats +
+        '<div class="col">' + projSec + loansSec + '</div>' +
+        '<div class="col">' + assetsSec + debtsSec + '</div>' +
+        '</div>';
+    }
+
+    // ---- Combined Together Future View ----
+    const ay = f.byPerson.you;
+    const ap = f.byPerson.partner;
+    const hero = '<section class="hero full gold" aria-labelledby="nw-k">' +
+      '<p class="kicker" id="nw-k">Combined net worth</p>' +
+      '<p class="num" data-flive="nw">' + fmtCompact(f.netWorth) + '</p>' +
+      '<p class="sub" data-flive="nwSub">' + esc(ay.name) + ' ' + fmtCompact(ay.netWorth) + ' · ' + esc(ap.name) + ' ' + fmtCompact(ap.netWorth) + '</p>' +
+      '</section>';
+
+    const runwayPct = Math.min(100, (f.runwayMonths / 6) * 100);
+    const stats = '<div class="stat-grid full">' +
+      '<div class="stat-box"><p class="k">Combined runway</p><p class="v" data-flive="runway">' + f.runwayMonths.toFixed(1) + ' mo</p>' +
+        '<div class="track thin" style="margin-top:0.45rem"><div class="fill fill-in" style="width:' + runwayPct.toFixed(1) + '%"></div></div>' +
+        '<p class="s">Target: 6 mo (' + fmtCompact(hh.expenseMonthly * 6) + ')</p></div>' +
+      '<div class="stat-box"><p class="k">Monthly surplus</p><p class="v ' + (hh.netMonthly >= 0 ? "c-pos" : "c-neg") + '">' + fmtCompact(hh.netMonthly) + '</p>' +
+        '<p class="s">Goals ' + fmtCompact(f.goalsMonthly) + (f.extraInvest > 0 ? ' · Extra inv. ' + fmtCompact(f.extraInvest) : '') + '</p></div>' +
+      '<div class="stat-box"><p class="k">Unallocated free cash</p><p class="v ' + (f.freeCash >= 0 ? "c-pos" : "c-neg") + '" data-flive="freeCash">' + fmtCompact(f.freeCash) + '</p>' +
+        '<p class="s">' + (f.freeCash >= 0 ? "Guilt-free spending or extra saving" : "Goals + extra investing exceed surplus") + '</p></div>' +
+    '</div>';
+
+    const goalRows = state.future.goals.map(function (g) {
+      const pct = g.target > 0 ? Math.min(100, (g.current / g.target) * 100) : 0;
+      return '<div class="goal-card" data-goal="' + g.id + '">' +
+        '<div class="goal-top">' +
+          '<input class="text-in" style="height:2.1rem;font-weight:600;border-color:transparent;padding:0 0.4rem;margin-left:-0.4rem" type="text" data-gbind="name-' + g.id + '" data-fk="gname-' + g.id + '" value="' + esc(g.name) + '" placeholder="Goal name" />' +
+          '<button type="button" class="btn danger" style="height:2rem;padding:0 0.5rem" data-act="del-goal" data-id="' + g.id + '" aria-label="Remove goal">' + iconTrash() + '</button>' +
+        '</div>' +
+        '<div class="track thin"><div class="fill fill-goal" data-gbar="' + g.id + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+        '<div class="goal-sub"><span data-gpct="' + g.id + '">' + Math.round(pct) + '% funded</span><span data-geta="' + g.id + '">' + esc(goalETA(g)) + '</span></div>' +
+        '<div class="goal-inputs">' +
+          '<div><label for="f-gcur-' + g.id + '">Saved now</label><span class="money">' + moneyInput("gcur-" + g.id, g.current, "Saved now", { blankZero: true }) + '</span></div>' +
+          '<div><label for="f-gtgt-' + g.id + '">Target</label><span class="money">' + moneyInput("gtgt-" + g.id, g.target, "Target amount", { blankZero: true }) + '</span></div>' +
+          '<div><label for="f-gmo-' + g.id + '">Monthly</label><span class="money">' + moneyInput("gmo-" + g.id, g.monthly, "Monthly contribution", { blankZero: true }) + '</span></div>' +
+        '</div></div>';
+    }).join("");
+
+    const goalsSec = '<section aria-labelledby="goals-h"><div class="list-head"><h2 id="goals-h">Shared savings goals</h2>' +
+      '<p class="list-sum"><strong data-flive="goalsMo">' + fmtCompact(f.goalsMonthly) + '</strong> / mo</p></div>' +
+      '<div class="card">' + (goalRows || '<p class="empty">No goals yet. Add one below.</p>') +
+      '<div class="add-row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem"><button type="button" class="add future" data-act="add-goal">' + iconPlus() + 'Add goal</button><button type="button" class="link" style="margin:0;min-height:2.2rem;font-size:0.8rem" data-act="load-milestones">Use our 4 milestones</button></div></div></section>';
+
+    const projSec = '<section aria-labelledby="proj-h"><h2 id="proj-h">Combined wealth trajectory</h2>' +
+      '<div class="chart-card">' +
+        '<div class="formula-pill"><span>Base <strong>' + fmtCompact(f.investable) + '</strong></span><span>+</span><span>401(k) <strong>' + fmtCompact(f.monthly401k) + '/mo</strong></span>' +
+          (f.extraInvest > 0 ? '<span>+</span><span>Extra <strong>' + fmtCompact(f.extraInvest) + '/mo</strong></span>' : '') + '</div>' +
+        '<div class="chart-head"><span class="muted" style="font-size:0.84rem">Compounded monthly over 20 years</span>' +
+          '<label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:var(--ink-2)">Return <strong>' + ret + '%</strong>' +
+            '<input type="range" min="3" max="12" step="0.5" value="' + ret + '" data-act="ret-rate" style="width:5.5rem;accent-color:var(--jade)" /></label></div>' +
+        projectionSVG(f.investable, f.monthlyInvest, ret) +
+        '<div class="proj-grid">' +
+          [1, 5, 10, 20].map(function (y) {
+            return '<div class="proj-cell"><div class="yr">In ' + y + (y === 1 ? " yr" : " yrs") + '</div>' +
+              '<div class="val">' + fmtShortK(futureValue(f.investable, f.monthlyInvest, ret, y)) + '</div></div>';
+          }).join("") +
+        '</div>' +
+        '<p class="hint" style="margin-top:0.75rem">Only counts 401(k) + any Extra invested/mo you enter on each person\'s tab (leftover cash is not auto-invested).</p>' +
+      '</div></section>';
+
+    function personAccCard(a) {
+      return '<button type="button" class="person-card ' + a.id + '" data-act="fview" data-val="' + a.id + '" data-fk="fcard-' + a.id + '">' +
+        '<span class="name-row"><span class="dot dot-' + a.id + '"></span><strong>' + esc(a.name) + '</strong>' + iconChevron() + '</span>' +
+        '<span class="mini">' +
+          '<span>Assets</span><span>' + fmtCompact(a.totalAssets) + '</span>' +
+          '<span>Debts</span><span>' + fmtCompact(a.totalDebts) + '</span>' +
+          '<span class="sub">investing / mo</span><span class="sub">' + fmtCompact(a.monthlyInvest) + '</span>' +
+          '<span class="net">Net worth</span><span class="net ' + (a.netWorth >= 0 ? "c-pos" : "c-neg") + '">' + fmtCompact(a.netWorth) + '</span>' +
+        '</span></button>';
+    }
+    const accountsSec = '<section aria-labelledby="facc-h"><h2 id="facc-h">Individual accounts</h2>' +
+      '<p class="hint" style="margin:-0.35rem 0 0.85rem">Tap a person to edit their Roth IRA, 401(k), cash, debts, and extra monthly investing.</p>' +
+      '<div class="people">' + personAccCard(ay) + personAccCard(ap) + '</div></section>';
+
+    const snaps = state.future.snapshots;
+    const snapSec = '<section aria-labelledby="snap-h"><div class="list-head"><h2 id="snap-h">Net worth log</h2>' +
+      '<button type="button" class="btn ghost" style="height:2.1rem;font-size:0.8rem" data-act="snap-nw">Log today</button></div>' +
+      '<div class="card" style="padding:0.85rem 1rem">' +
+        (snaps.length
+          ? '<table class="totals"><tbody>' + snaps.slice().reverse().slice(0, 6).map(function (sn) {
+              return '<tr><td>' + esc(sn.date) + '</td><td class="tabular" style="font-weight:600">' + fmtCompact(sn.netWorth) + '</td></tr>';
+            }).join("") + '</tbody></table>'
+          : '<p class="hint" style="margin:0">Tap "Log today" once a month to track your combined net worth climbing over time.</p>') +
+      '</div></section>';
+
+    return '<div class="dash">' + switcher + hero + stats +
+      '<div class="col">' + goalsSec + projSec + '</div>' +
+      '<div class="col">' + accountsSec + snapSec + '</div>' +
+      '</div>';
+  }
+
+  // ---- Footer ---------------------------------------------------------------
+
+  function lastBackupNote() {
+    let raw = null;
+    try { raw = localStorage.getItem(BACKUP_KEY); } catch (e) { raw = null; }
+    const when = raw ? new Date(raw) : null;
+    if (!when || isNaN(when.getTime())) return '<span class="last stale">No backup yet.</span>';
+    const day = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+    const days = Math.round((day(new Date()) - day(when)) / 864e5);
+    const text = days <= 0 ? "today" : days === 1 ? "yesterday" : days + " days ago";
+    return '<span class="last' + (days >= 30 ? " stale" : "") + '">Last backup: ' + text + '.</span>';
+  }
+  function saveNoteText() {
+    if (state.sandbox) return '<strong class="brass-ink">What-If Sandbox active.</strong> Changes are temporary until you tap Apply to Real.';
+    return (saveFailed
+      ? '<strong class="warn">This browser isn\'t saving changes.</strong> Back up to keep a copy.'
+      : "100% private & saved in this browser only. Use Share link to sync with your partner's phone, or Back up to save a file.") + lastBackupNote();
+  }
+  function updateSaveNote() {
+    const el = app && app.querySelector('[data-live="saveNote"]');
+    if (el) el.innerHTML = saveNoteText();
+  }
+
+  function footerHTML() {
+    return '<footer class="foot"><p class="tiny" data-live="saveNote">' + saveNoteText() + '</p>' +
+      '<div class="foot-btns">' +
+        '<button type="button" class="btn ghost" data-act="share-link" data-fk="share-link">' + iconLink() + 'Share link</button>' +
+        '<button type="button" class="btn ghost" data-act="backup" data-fk="backup">' + iconDown() + 'Back up</button>' +
+        '<button type="button" class="btn ghost" data-act="restore" data-fk="restore">' + iconUp() + 'Restore</button>' +
+        '<button type="button" class="btn ghost" data-act="csv" data-fk="csv">' + iconTable() + 'Export CSV</button>' +
+      '</div>' +
+      (state.confirmReset
+        ? '<div class="confirm"><p>Reset everything to blank defaults?</p><div class="btns">' +
+            '<button type="button" class="btn primary" data-act="reset-yes" data-fk="reset-yes">Reset</button>' +
+            '<button type="button" class="btn ghost" data-act="reset-no" data-fk="reset-no">Keep my numbers</button></div></div>'
+        : '<button type="button" class="link" data-act="reset-ask" data-fk="reset-ask">Reset to blank defaults</button>') +
+      '</footer>';
+  }
+
+  // ---- Live In-Place Updates ------------------------------------------------
+
+  function refreshLive() {
+    const s = summarize();
+    if (state.view === "future") {
+      const f = s.future;
+      function fput(k, txt) { const el = app.querySelector('[data-flive="' + k + '"]'); if (el) el.textContent = txt; }
+      if (state.futureView === "you" || state.futureView === "partner") {
+        const a = f.byPerson[state.futureView];
+        fput("nw", fmtCompact(a.netWorth));
+        fput("nwSub", "Assets " + fmtCompact(a.totalAssets) + " · Debts " + fmtCompact(a.totalDebts));
+        fput("liquid", fmtCompact(a.liquidCash));
+        fput("runway", a.runwayMonths.toFixed(1) + " mo of personal outflow");
+        fput("mInvest", fmtCompact(a.monthlyInvest));
+        fput("mInvestSub", "401(k) " + fmtCompact(a.monthly401k) + " + Extra " + fmtCompact(a.extraInvest));
+        fput("invStart", fmtCompact(a.investable));
+        fput("invRate", fmtCompact(a.monthlyInvest) + "/mo");
+        fput("assets", fmtCompact(a.totalAssets));
+        fput("debts", fmtCompact(a.totalDebts));
+        return;
+      }
+      fput("nw", fmtCompact(f.netWorth));
+      fput("nwSub", f.byPerson.you.name + " " + fmtCompact(f.byPerson.you.netWorth) + " · " + f.byPerson.partner.name + " " + fmtCompact(f.byPerson.partner.netWorth));
+      fput("runway", f.runwayMonths.toFixed(1) + " mo");
+      fput("freeCash", fmtCompact(f.freeCash));
+      fput("goalsMo", fmtCompact(f.goalsMonthly));
+      state.future.goals.forEach(function (g) {
+        const pct = g.target > 0 ? Math.min(100, (g.current / g.target) * 100) : 0;
+        const bar = app.querySelector('[data-gbar="' + g.id + '"]');
+        if (bar) bar.style.width = pct.toFixed(1) + "%";
+        const pe = app.querySelector('[data-gpct="' + g.id + '"]');
+        if (pe) pe.textContent = Math.round(pct) + "% funded";
+        const ee = app.querySelector('[data-geta="' + g.id + '"]');
+        if (ee) ee.textContent = goalETA(g);
+      });
+      return;
+    }
+    if (state.view === "together") return;
+    const pid = state.view;
+    const person = state.people[pid];
+    const t = s.people[pid];
+    const pos = t.netMonthly >= 0;
+    function live(key) { return app.querySelector('[data-live="' + key + '"]'); }
+    function put(key, text) { const el = live(key); if (el) el.textContent = text; }
+    function tone(key) { const el = live(key); if (el) { el.classList.toggle("c-pos", pos); el.classList.toggle("c-neg", !pos); } }
+
+    put("incM", fmt(t.incomeMonthly));
+    put("incY", fmt(t.incomeYearly));
+    put("outM", fmt(t.expenseMonthly));
+    put("outY", fmt(t.expenseYearly));
+    put("netM", fmt(t.netMonthly));
+    put("netY", fmt(t.netYearly));
+    tone("netM"); tone("netY"); tone("barNet");
+    put("barK", pos ? "Left over" : "Short");
+    put("barNet", fmtCompact(Math.abs(t.netMonthly)));
+    put("heroNum", fmtCompact(Math.abs(t.netMonthly)) + " / mo");
+    put("heroCap", pos ? "left over after everything" : "short each month at this rate");
+    const hero = live("hero");
+    if (hero) { hero.classList.toggle("pos", pos); hero.classList.toggle("neg", !pos); }
+    put("gross", grossText(person));
+    const pb = live("payBreak"); if (pb) pb.innerHTML = paystubBreakdownHTML(person);
+    put("heading", totalsHeading(person.name, pid));
+
+    app.querySelectorAll("[data-pname]").forEach(function (el) { el.textContent = displayName(el.getAttribute("data-pname")); });
+    app.querySelectorAll("[data-row]").forEach(function (li) {
+      const it = findItem(li.getAttribute("data-row"));
+      if (!it) return;
+      const label = li.querySelector("[data-label]");
+      if (label) { label.textContent = itemLabel(it); label.classList.toggle("blank", !(it.name || "").trim()); }
+      const meta = li.querySelector("[data-meta]");
+      if (meta) meta.textContent = rowMeta(it);
+      const amt = li.querySelector('[data-bind="amt-' + it.id + '"]');
+      if (amt) amt.setAttribute("aria-label", amountAria(it));
+    });
+    app.querySelectorAll("[data-sub]").forEach(function (el) {
+      const parts = el.getAttribute("data-sub").split(":");
+      const sum = sumOf(parts[0], parts[1]);
+      el.textContent = fmt(sum);
+      const yr = app.querySelector('[data-suby="' + parts[0] + ":" + parts[1] + '"]');
+      if (yr) yr.textContent = fmtCompact(sum * 12) + " / yr";
+    });
+  }
+
+  function sumOf(kind, owner) {
+    return state.items.reduce(function (acc, it) {
+      return it.kind === kind && it.owner === owner ? acc + monthlyOf(it.amount, it.cadence) : acc;
+    }, 0);
+  }
+
+  // ---- Input Binding --------------------------------------------------------
+
+  function boundValue(el) {
+    const bind = el.getAttribute("data-bind") || "";
+    if (bind.indexOf("inc-") === 0) {
+      const parts = bind.split("-");
+      return state.people[parts[1]].income[parts.slice(2).join("-")];
+    }
+    if (bind.indexOf("amt-") === 0) {
+      const it = findItem(bind.slice(4));
+      return it ? it.amount : null;
+    }
+    if (bind.indexOf("nw-") === 0) {
+      const parts = bind.split("-");
+      return state.future.accounts[parts[1]] ? state.future.accounts[parts[1]][parts.slice(2).join("-")] : 0;
+    }
+    if (bind.indexOf("extrainv-") === 0) {
+      const pid = bind.slice(9);
+      return state.future.accounts[pid] ? state.future.accounts[pid].extraInvestMonthly : 0;
+    }
+    if (bind.indexOf("gcur-") === 0) { const g = findGoal(bind.slice(5)); return g ? g.current : 0; }
+    if (bind.indexOf("gtgt-") === 0) { const g = findGoal(bind.slice(5)); return g ? g.target : 0; }
+    if (bind.indexOf("gmo-") === 0) { const g = findGoal(bind.slice(4)); return g ? g.monthly : 0; }
+    if (bind.indexOf("lbal-") === 0) { const p = bind.split("-"); const l = findLoan(p[1], p[2]); return l ? l.balance : 0; }
+    if (bind.indexOf("lapr-") === 0) { const p = bind.split("-"); const l = findLoan(p[1], p[2]); return l ? l.apr : 0; }
+    if (bind.indexOf("lmin-") === 0) { const p = bind.split("-"); const l = findLoan(p[1], p[2]); return l ? l.minPay : 0; }
+    if (bind.indexOf("extradebt-") === 0) { const pid = bind.slice(10); return state.future.accounts[pid] ? state.future.accounts[pid].extraDebtMonthly : 0; }
+    if (bind.indexOf("qcap-") === 0) { const qid = bind.slice(5); const b = (state.future.quickSpend || []).find(function (x) { return x.id === qid; }); return b ? b.budget : 0; }
+    return null;
+  }
+
+  function normalizeField(el) {
+    const kind = el.getAttribute("data-money");
+    if (!kind) return;
+    el.value = fieldText(boundValue(el), kind === "plain", el.hasAttribute("data-blank-zero"));
+    el.classList.toggle("long", el.value.length >= 10);
+  }
+
+  function applyBind(el) {
+    const gbind = el.getAttribute("data-gbind") || "";
+    if (gbind.indexOf("name-") === 0) {
+      const g = findGoal(gbind.slice(5));
+      if (g) g.name = el.value;
+      return;
+    }
+    const lbind = el.getAttribute("data-lbind") || "";
+    if (lbind.indexOf("name-") === 0) {
+      const p = lbind.split("-");
+      const l = findLoan(p[1], p[2]);
+      if (l) l.name = el.value;
+      return;
+    }
+    const bind = el.getAttribute("data-bind") || "";
+    const raw = el.value;
+    if (bind.indexOf("pname-") === 0) { state.people[bind.slice(6)].name = raw; return; }
+    if (bind.indexOf("inc-") === 0) {
+      const parts = bind.split("-");
+      const field = parts.slice(2).join("-");
+      const max = field === "hoursPerWeek" ? 168 : (field === "contrib401kPct" || field === "employerMatchPct") ? 100 : undefined;
+      state.people[parts[1]].income[field] = parseNum(raw, 0, max);
+      return;
+    }
+    if (bind.indexOf("name-") === 0) {
+      const it = findItem(bind.slice(5));
+      if (!it) return;
+      it.name = raw;
+      let cat = it.category;
+      if (autoCat[it.id]) cat = suggestCategory(it);
+      else if (it.category === "other" && /\bloans?\b/i.test(raw)) cat = "loans";
+      if (cat !== it.category) {
+        it.category = cat;
+        const sel = app.querySelector('[data-cat="' + it.id + '"]');
+        if (sel) sel.value = cat;
+      }
+      return;
+    }
+    if (bind.indexOf("amt-") === 0) {
+      const it = findItem(bind.slice(4));
+      if (!it) return;
+      const parsed = parseNum(raw, 0);
+      it.amount = parsed === null ? 0 : parsed;
+      return;
+    }
+    if (bind.indexOf("due-") === 0) {
+      const it = findItem(bind.slice(4));
+      if (!it) return;
+      const parsed = parseNum(raw, 1, 31);
+      it.dueDay = parsed === null ? null : Math.round(parsed);
+      return;
+    }
+    if (bind.indexOf("note-") === 0) {
+      const it = findItem(bind.slice(5));
+      if (it) it.note = raw;
+      return;
+    }
+    if (bind.indexOf("nw-") === 0) {
+      const parts = bind.split("-");
+      const pid = parts[1];
+      const k = parts.slice(2).join("-");
+      if (state.future.accounts[pid] && k in state.future.accounts[pid]) {
+        const p = parseNum(raw, 0);
+        state.future.accounts[pid][k] = p === null ? 0 : p;
+      }
+      return;
+    }
+    if (bind.indexOf("extrainv-") === 0) {
+      const pid = bind.slice(9);
+      if (state.future.accounts[pid]) {
+        const p = parseNum(raw, 0);
+        state.future.accounts[pid].extraInvestMonthly = p === null ? 0 : p;
+      }
+      return;
+    }
+    if (bind.indexOf("gcur-") === 0) { const g = findGoal(bind.slice(5)); if (g) g.current = parseNum(raw, 0) || 0; return; }
+    if (bind.indexOf("gtgt-") === 0) { const g = findGoal(bind.slice(5)); if (g) g.target = parseNum(raw, 0) || 0; return; }
+    if (bind.indexOf("gmo-") === 0) { const g = findGoal(bind.slice(4)); if (g) g.monthly = parseNum(raw, 0) || 0; return; }
+    if (bind.indexOf("lbal-") === 0) { const p = bind.split("-"); const l = findLoan(p[1], p[2]); if (l) l.balance = parseNum(raw, 0) || 0; return; }
+    if (bind.indexOf("lapr-") === 0) { const p = bind.split("-"); const l = findLoan(p[1], p[2]); if (l) l.apr = parseNum(raw, 0, 40) || 0; return; }
+    if (bind.indexOf("lmin-") === 0) { const p = bind.split("-"); const l = findLoan(p[1], p[2]); if (l) l.minPay = parseNum(raw, 0) || 0; return; }
+    if (bind.indexOf("extradebt-") === 0) { const pid = bind.slice(10); if (state.future.accounts[pid]) state.future.accounts[pid].extraDebtMonthly = parseNum(raw, 0) || 0; return; }
+    if (bind.indexOf("qcap-") === 0) { const qid = bind.slice(5); const b = (state.future.quickSpend || []).find(function (x) { return x.id === qid; }); if (b) b.budget = parseNum(raw, 0) || 0; return; }
+  }
+
+  function isBlank(it) {
+    return !(it.name || "").trim() && !Number(it.amount) && !(it.note || "").trim();
+  }
+
+  function setOpen(id) {
+    const prev = state.openId;
+    state.openId = id;
+    if (prev && prev !== id) {
+      const it = findItem(prev);
+      if (it && isBlank(it)) {
+        state.items = state.items.filter(function (x) { return x.id !== prev; });
+        persist();
+      }
+    }
+  }
+
+  function neighborFk(id) {
+    const li = app.querySelector('[data-row="' + id + '"]');
+    if (!li) return null;
+    const next = li.nextElementSibling;
+    if (next && next.hasAttribute("data-row")) return "head-" + next.getAttribute("data-row");
+    const prev = li.previousElementSibling;
+    if (prev && prev.hasAttribute("data-row")) return "head-" + prev.getAttribute("data-row");
+    const add = li.parentElement && li.parentElement.querySelector('[data-act="add"]');
+    if (!add) return null;
+    return add.getAttribute("data-owner") === "shared"
+      ? "add-" + add.getAttribute("data-kind") + "-" + state.view
+      : add.getAttribute("data-fk");
+  }
+
+  // ---- Actions --------------------------------------------------------------
+
+  function switchView(view) {
+    if (["together", "you", "partner", "future"].indexOf(view) === -1) return;
+    setOpen(null);
+    state.view = view;
+    state.confirmReset = false;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function toggleItem(id, viaDone) {
+    const it = findItem(id);
+    if (!it) return;
+    const opening = !viaDone && state.openId !== id;
+    const anchor = "#h-" + it.kind + "-" + it.owner;
+    const fallback = neighborFk(id);
+    setOpen(opening ? id : null);
+    if (!findItem(id)) {
+      pendingFocus = fallback;
+      renderKeeping(anchor);
+      return;
+    }
+    if (!opening) pendingFocus = "head-" + id;
+    renderKeeping('[data-row="' + id + '"]');
+    persist();
+    if (opening) revealRow(id);
+  }
+
+  function setCadence(id, val) {
+    const it = findItem(id);
+    if (!it || CADENCES.indexOf(val) === -1 || it.cadence === val) return;
+    dropUndo();
+    it.cadence = val;
+    persist();
+    renderKeeping('[data-row="' + id + '"]');
+  }
+
+  function setPayCadence(pid, val) {
+    if (!state.people[pid] || PAY_CADENCES.indexOf(val) === -1) return;
+    if (state.people[pid].income.payCadence === val) return;
+    dropUndo();
+    state.people[pid].income.payCadence = val;
+    persist();
+    renderKeeping("#inc-h");
+  }
+
+  function moveItem(id, field, val) {
+    const it = findItem(id);
+    if (!it || it[field] === val) return;
+    if (field === "owner" && OWNERS.indexOf(val) === -1) return;
+    if (field === "kind" && KINDS.indexOf(val) === -1) return;
+    const snap = snapshot();
+    const anchor = "#h-" + it.kind + "-" + it.owner;
+    const wasOpen = state.openId === id;
+    const fallback = neighborFk(id);
+    it[field] = val;
+    if (field === "kind") {
+      if (val === "subscription") it.category = "subscriptions";
+      else if (autoCat[id]) it.category = suggestCategory(it);
+      else if (it.category === "subscriptions") it.category = "other";
+    }
+    const stays = wasOpen && (it.owner === "shared" || it.owner === state.view);
+    if (stays) pendingFocus = field + "-" + id + "-" + val;
+    else { pendingFocus = fallback; if (wasOpen) state.openId = null; }
+    persist();
+    renderKeeping(anchor);
+    if (stays) revealRow(id);
+    const msg = field === "owner"
+      ? (val === "shared" ? itemLabel(it) + " is now shared" : itemLabel(it) + " moved to " + displayName(val))
+      : itemLabel(it) + " moved to " + KIND_TITLE[val];
+    toast(msg, snap);
+  }
+
+  function removeItem(id) {
+    const it = findItem(id);
+    if (!it) return;
+    const snap = snapshot();
+    pendingFocus = neighborFk(id);
+    const anchor = "#h-" + it.kind + "-" + it.owner;
+    state.items = state.items.filter(function (x) { return x.id !== id; });
+    if (state.openId === id) state.openId = null;
+    persist();
+    renderKeeping(anchor);
+    if (isBlank(it)) return;
+    toast("Removed " + itemLabel(it), snap);
+  }
+
+  function addItem(kind, owner) {
+    if (KINDS.indexOf(kind) === -1 || OWNERS.indexOf(owner) === -1) return;
+    dropUndo();
+    setOpen(null);
+    const row = item(kind, "", 0, "monthly", owner, defaultCategory(kind));
+    autoCat[row.id] = true;
+    state.items.push(row);
+    state.openId = row.id;
+    persist();
+    pendingFocus = "name-" + row.id;
+    renderKeeping("#h-" + kind + "-" + owner);
+    revealRow(row.id);
+  }
+
+  function gotoItem(id, focusAmount) {
+    const it = findItem(id);
+    if (!it) return;
+    setOpen(null);
+    state.view = it.owner === "shared" ? "you" : it.owner;
+    state.filter = "all";
+    state.confirmReset = false;
+    state.openId = id;
+    if (focusAmount) pendingFocus = "amt-" + id;
+    render();
+    const li = app.querySelector('[data-row="' + id + '"]');
+    if (li) li.scrollIntoView({ block: "center" });
+  }
+
+  function setSplit(val) {
+    const valid = ["separate", "income", "even", "custom"];
+    const next = valid.indexOf(val) !== -1 ? val : "separate";
+    if (state.settings.split === next) return;
+    dropUndo();
+    state.settings.split = next;
+    persist();
+    renderKeeping(".settle");
+  }
+
+  function cycleTheme() {
+    const order = ["auto", "light", "dark"];
+    state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+    applyTheme(state.theme);
+    render();
+  }
+
+  function enterSandbox() {
+    if (state.sandbox) return;
+    state.realBackup = snapshot();
+    state.realBaselineNet = summarize().household.netMonthly;
+    state.sandbox = true;
+    render();
+    toast("What-If Sandbox on — changes won't overwrite your real ledger");
+  }
+
+  function exitSandbox(apply) {
+    if (!state.sandbox) return;
+    if (!apply && state.realBackup) applySnapshot(state.realBackup);
+    state.sandbox = false;
+    state.realBackup = null;
+    state.realBaselineNet = null;
+    if (apply) {
+      persist();
+      toast("What-If changes applied to your ledger");
+    } else {
+      toast("Returned to your real ledger");
+    }
+    render();
+  }
+
+  // ---- Undo, Share Link, Backup, Restore, CSV -------------------------------
+
+  function snapshot() {
+    return JSON.stringify({ people: state.people, items: state.items, future: state.future, settings: state.settings });
+  }
+  function applySnapshot(json) {
+    const o = JSON.parse(json);
+    state.people = o.people;
+    state.items = o.items;
+    state.future = cleanFuture(o.future);
+    state.settings = cleanSettings(o.settings);
+    seedSeq(state.items);
+    seedSeq(state.future.goals);
+    if (state.openId && !findItem(state.openId)) state.openId = null;
+  }
+
+  let toastTimer = 0, toastClearTimer = 0, toastSnap = null;
+  function armToast(ms) { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms); }
+  function toast(msg, snap) {
+    clearTimeout(toastClearTimer);
+    toastEl.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' +
+      (snap ? '<button type="button" class="toast-undo">Undo</button>' : "");
+    toastSnap = snap || null;
+    toastEl.classList.add("show");
+    armToast(snap ? 8000 : 3500);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    toastEl.classList.remove("show");
+    toastSnap = null;
+    toastClearTimer = setTimeout(function () { if (!toastEl.classList.contains("show")) toastEl.innerHTML = ""; }, 250);
+  }
+  function undo() {
+    if (!toastSnap) return;
+    const snap = toastSnap;
+    applySnapshot(snap);
+    persist();
+    render();
+    toast("Undone");
+  }
+  function dropUndo() { if (toastSnap) hideToast(); }
+  toastEl.addEventListener("click", function (e) { if (e.target.closest(".toast-undo")) undo(); });
+  toastEl.addEventListener("mouseenter", function () { clearTimeout(toastTimer); });
+  toastEl.addEventListener("focusin", function () { clearTimeout(toastTimer); });
+  toastEl.addEventListener("mouseleave", function () { if (toastEl.classList.contains("show")) armToast(3000); });
+  toastEl.addEventListener("focusout", function () { if (toastEl.classList.contains("show")) armToast(3000); });
+
+  function isoDate() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function markBackedUp() {
+    try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch (e) {}
+    updateSaveNote();
+  }
+
+  function shareLink() {
+    try {
+      const encoded = encodeShare(currentData());
+      const base = window.location.href.split("#")[0];
+      const url = base + "#hearth=" + encoded;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          toast("Share link copied — text it to your partner");
+        }, function () {
+          window.prompt("Copy this link to share your ledger:", url);
+        });
+      } else {
+        window.prompt("Copy this link to share your ledger:", url);
+      }
+    } catch (e) {
+      toast("Couldn't build share link here.");
+    }
+  }
+
+  function downloadFile(content, mime, name, isBackup) {
+    try {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      if (isBackup) markBackedUp();
+      toast((isBackup ? "Backup" : "CSV") + " saved as " + name);
+    } catch (e) {
+      toast("Couldn't create the file here.");
+    }
+  }
+
+  function backup() {
+    const data = Object.assign({ app: "hearth", exportedAt: new Date().toISOString() }, currentData());
+    const json = JSON.stringify(data, null, 2);
+    const name = "hearth-backup-" + isoDate() + ".json";
+    const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    let file = null;
+    if (touch && navigator.share && navigator.canShare) {
+      try {
+        file = new File([json], name, { type: "application/json" });
+        if (!navigator.canShare({ files: [file] })) file = null;
+      } catch (e) { file = null; }
+    }
+    if (!file) { downloadFile(json, "application/json", name, true); return; }
+    navigator.share({ files: [file] }).then(function () {
+      markBackedUp(); toast("Backup shared as " + name);
+    }, function (err) {
+      if (err && err.name === "AbortError") return;
+      downloadFile(json, "application/json", name, true);
+    });
+  }
+
+  function exportCSV() {
+    function cell(v) {
+      const s = String(v == null ? "" : v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    const rows = [["Name", "Type", "Category", "Paid By", "Amount", "Cadence", "Monthly Equivalent", "Due Day", "Paid", "Note"]];
+    state.items.forEach(function (it) {
+      rows.push([
+        itemLabel(it), KIND_SEG[it.kind] || it.kind, CATEGORY_LABEL[it.category] || it.category,
+        displayName(it.owner), (Number(it.amount) || 0).toFixed(2), it.cadence,
+        monthlyOf(it.amount, it.cadence).toFixed(2), it.dueDay || "", it.paid ? "Yes" : "No", it.note || "",
+      ]);
+    });
+    const csv = rows.map(function (r) { return r.map(cell).join(","); }).join("\n");
+    downloadFile(csv, "text/csv;charset=utf-8", "hearth-ledger-" + isoDate() + ".csv", false);
+  }
+
+  fileInput.addEventListener("change", function () {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      let got = null;
+      try {
+        const obj = JSON.parse(String(reader.result));
+        got = fromStored(obj) || fromLegacy(obj);
+      } catch (e) { got = null; }
+      fileInput.value = "";
+      if (!got) { toast("That file isn't a Hearth backup."); return; }
+      const snap = snapshot();
+      state.people = got.people;
+      state.items = got.items;
+      state.future = got.future;
+      state.settings = got.settings;
+      state.openId = null; state.openCat = null; state.confirmReset = false;
+      persist(); render();
+      toast("Restored " + got.items.length + (got.items.length === 1 ? " row" : " rows") + " from backup", snap);
+    };
+    reader.onerror = function () { fileInput.value = ""; toast("Couldn't read that file."); };
+    reader.readAsText(f);
+  });
+
+  function doReset() {
+    const snap = snapshot();
+    const fresh = defaultLedger();
+    seedSeq(JSON.parse(snap).items);
+    state.people = fresh.people;
+    state.items = fresh.items;
+    state.future = fresh.future;
+    state.settings = fresh.settings;
+    state.view = "together"; state.openId = null; state.openCat = null; state.confirmReset = false;
+    persist(); render(); window.scrollTo(0, 0);
+    toast("Reset to blank defaults", snap);
+  }
+
+  // ---- Events ---------------------------------------------------------------
+
+  app.addEventListener("click", function (e) {
+    const el = e.target.closest("[data-act]");
+    if (!el || !app.contains(el)) return;
+    const act = el.getAttribute("data-act");
+    const id = el.getAttribute("data-id");
+    const val = el.getAttribute("data-val");
+    switch (act) {
+      case "view": switchView(el.getAttribute("data-view")); break;
+      case "fview":
+        if (["together", "you", "partner"].indexOf(val) !== -1) {
+          state.futureView = val;
+          render();
+          window.scrollTo(0, 0);
+        }
+        break;
+      case "theme": cycleTheme(); break;
+      case "guide-toggle": state.showGuide = !state.showGuide; render(); break;
+      case "toggle-income": state.incomeCollapsed = !state.incomeCollapsed; renderKeeping("#inc-h"); break;
+      case "sandbox-toggle": state.sandbox ? exitSandbox(false) : enterSandbox(); break;
+      case "sandbox-apply": exitSandbox(true); break;
+      case "sandbox-exit": exitSandbox(false); break;
+      case "share-accept":
+        if (state.incomingShare) {
+          const snap = snapshot();
+          state.people = state.incomingShare.people;
+          state.items = state.incomingShare.items;
+          state.future = state.incomingShare.future;
+          state.settings = state.incomingShare.settings;
+          state.incomingShare = null;
+          try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (err) {}
+          persist(); render();
+          toast("Loaded shared ledger", snap);
+        }
+        break;
+      case "share-dismiss":
+        state.incomingShare = null;
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (err) {}
+        render();
+        break;
+      case "toggle": toggleItem(id, false); break;
+      case "done": toggleItem(id, true); break;
+      case "toggle-paid": {
+        const it = findItem(id);
+        if (it) { it.paid = !it.paid; persist(); renderKeeping('[data-row="' + id + '"]'); }
+        break;
+      }
+      case "reset-paid": {
+        const snap = snapshot();
+        state.items.forEach(function (it) { it.paid = false; });
+        persist(); render();
+        toast("All bills reset to unpaid", snap);
+        break;
+      }
+      case "toggle-checklist":
+        state.settings.checklistMode = !state.settings.checklistMode;
+        if (!state.settings.checklistMode && state.filter === "unpaid") state.filter = "all";
+        persist(); renderKeeping(".toolbar");
+        break;
+      case "filter":
+        state.filter = val || "all";
+        renderKeeping(".toolbar");
+        break;
+      case "cad": setCadence(id, val); break;
+      case "paycad": setPayCadence(id, val); break;
+      case "avg-toggle":
+        state.avgOpen = state.avgOpen === id ? null : id;
+        if (state.avgOpen) pendingFocus = "avg-in";
+        renderKeeping("#inc-h");
+        break;
+      case "avg-apply": {
+        const nums = parseCheckList(state.avgText);
+        if (nums.length && state.people[id]) {
+          const avg = Math.round((nums.reduce(function (a, b) { return a + b; }, 0) / nums.length) * 100) / 100;
+          state.people[id].income.payNet = avg;
+          state.avgOpen = null;
+          state.avgText = "";
+          persist();
+          renderKeeping("#inc-h");
+          toast("Take-home set to " + fmt(avg) + " (avg of " + nums.length + " checks)");
+        }
+        break;
+      }
+      case "owner": moveItem(id, "owner", val); break;
+      case "kind": moveItem(id, "kind", val); break;
+      case "del": removeItem(id); break;
+      case "add": addItem(el.getAttribute("data-kind"), el.getAttribute("data-owner")); break;
+      case "split": setSplit(val); break;
+      case "toggle-cat":
+        state.openCat = state.openCat === val ? null : val;
+        renderKeeping('[data-fk="cat-' + val + '"]');
+        break;
+      case "goto": gotoItem(id, el.getAttribute("data-focus") === "amt"); break;
+      case "qspend-toggle":
+        state.settings.quickSpendMode = !state.settings.quickSpendMode;
+        persist(); render();
+        toast(state.settings.quickSpendMode ? "Variable Spend Log enabled on Together tab" : "Variable Spend Log hidden (steady-state view)");
+        break;
+      case "qspend-add": {
+        const inp = app.querySelector('[data-qadd="' + id + '"]');
+        const amt = inp ? parseNum(inp.value, 0) : null;
+        const b = (state.future.quickSpend || []).find(function (x) { return x.id === id; });
+        if (b && amt && amt > 0) {
+          const snap = snapshot();
+          b.spent = Math.round((b.spent + amt) * 100) / 100;
+          persist(); renderKeeping("#qs-h");
+          toast("Logged " + fmtCompact(amt) + " to " + b.name, snap);
+        }
+        break;
+      }
+      case "qspend-reset": {
+        const snap = snapshot();
+        (state.future.quickSpend || []).forEach(function (b) { b.spent = 0; });
+        persist(); renderKeeping("#qs-h");
+        toast("Variable spending reset for the month", snap);
+        break;
+      }
+      case "load-milestones": {
+        const snap = snapshot();
+        state.future.goals = defaultMilestones();
+        persist(); renderKeeping("#goals-h");
+        toast("Loaded Emergency Fund, House, Wedding & Kids milestones", snap);
+        break;
+      }
+      case "add-loan": {
+        if (state.future.accounts[id]) {
+          const l = loan("Sallie Mae / Student Loan", "private", 0, 8.5, 100);
+          state.future.accounts[id].loans.push(l);
+          persist();
+          pendingFocus = "lname-" + l.id;
+          renderKeeping("#loans-h");
+        }
+        break;
+      }
+      case "del-loan": {
+        const parts = String(id || "").split(":");
+        if (state.future.accounts[parts[0]]) {
+          const snap = snapshot();
+          state.future.accounts[parts[0]].loans = state.future.accounts[parts[0]].loans.filter(function (l) { return l.id !== parts[1]; });
+          persist(); renderKeeping("#loans-h");
+          toast("Loan removed", snap);
+        }
+        break;
+      }
+      case "loan-kind": {
+        const parts = String(id || "").split(":");
+        const l = findLoan(parts[0], parts[1]);
+        if (l) {
+          const order = ["private", "federal", "other"];
+          l.kind = order[(order.indexOf(l.kind) + 1) % order.length];
+          persist(); renderKeeping("#loans-h");
+        }
+        break;
+      }
+      case "debt-strat": {
+        if (state.future.accounts[id]) {
+          state.future.accounts[id].debtStrategy = val === "snowball" ? "snowball" : "avalanche";
+          persist(); renderKeeping("#loans-h");
+        }
+        break;
+      }
+      case "add-goal": {
+        const g = goal("New Goal", 0, 5000, 100);
+        state.future.goals.push(g);
+        persist();
+        pendingFocus = "gname-" + g.id;
+        renderKeeping("#goals-h");
+        break;
+      }
+      case "del-goal": {
+        const snap = snapshot();
+        state.future.goals = state.future.goals.filter(function (g) { return g.id !== id; });
+        persist(); renderKeeping("#goals-h");
+        toast("Goal removed", snap);
+        break;
+      }
+      case "snap-nw": {
+        const nwVal = summarize().future.netWorth;
+        const today = isoDate();
+        const snaps = state.future.snapshots;
+        if (snaps.length && snaps[snaps.length - 1].date === today) snaps[snaps.length - 1].netWorth = nwVal;
+        else snaps.push({ date: today, netWorth: nwVal });
+        persist(); renderKeeping("#snap-h");
+        toast("Logged net worth: " + fmtCompact(nwVal));
+        break;
+      }
+      case "share-link": shareLink(); break;
+      case "backup": backup(); break;
+      case "restore": fileInput.click(); break;
+      case "csv": exportCSV(); break;
+      case "reset-ask": state.confirmReset = true; pendingFocus = "reset-no"; render(); break;
+      case "reset-no": state.confirmReset = false; pendingFocus = "reset-ask"; render(); break;
+      case "reset-yes": doReset(); break;
+    }
+  });
+
+  app.addEventListener("input", function (e) {
+    const el = e.target;
+    const act = el.getAttribute && el.getAttribute("data-act");
+    if (act === "custom-split") {
+      state.settings.customSplitYou = Math.max(0, Math.min(100, Number(el.value) || 0));
+      persist(); renderKeeping(".settle"); return;
+    }
+    if (act === "ret-rate") {
+      state.future.returnPct = Math.max(0, Math.min(15, Number(el.value) || 7));
+      persist(); renderKeeping("#proj-h"); return;
+    }
+    if (act === "avg-input") {
+      state.avgText = el.value;
+      const nums = parseCheckList(state.avgText);
+      const avg = nums.length ? nums.reduce(function (a, b) { return a + b; }, 0) / nums.length : 0;
+      const resEl = app.querySelector('[data-live="avgRes"]');
+      if (resEl) resEl.innerHTML = nums.length
+        ? 'Average of ' + nums.length + (nums.length === 1 ? ' check' : ' checks') + ': <strong>' + fmt(avg) + '</strong>'
+        : 'Enter 2 or more paychecks to calculate your average.';
+      const btn = app.querySelector('[data-act="avg-apply"]');
+      if (btn) btn.disabled = !nums.length;
+      return;
+    }
+    if (el.matches && (el.matches("[data-bind]") || el.matches("[data-gbind]") || el.matches("[data-lbind]"))) {
+      dropUndo();
+      applyBind(el);
+      refreshLive();
+      persist();
+    }
+  });
+
+  app.addEventListener("change", function (e) {
+    const el = e.target;
+    if (el.getAttribute && el.getAttribute("data-act") === "sort") {
+      state.sort = el.value;
+      renderKeeping(".toolbar");
+      return;
+    }
+    if (!el.matches || !el.matches("[data-cat]")) return;
+    const it = findItem(el.getAttribute("data-cat"));
+    if (!it || !CATEGORY_LABEL[el.value]) return;
+    dropUndo();
+    delete autoCat[it.id];
+    it.category = el.value;
+    refreshLive();
+    persist();
+  });
+
+  app.addEventListener("focusin", function (e) {
+    const el = e.target;
+    if (!el.matches || !el.matches("[data-money]")) return;
+    const v = boundValue(el);
+    const blank = v === null || v === undefined || (el.hasAttribute("data-blank-zero") && Number(v) === 0);
+    el.value = blank ? "" : String(v);
+    try { el.select(); } catch (err) {}
+    const typedNothing = el.value;
+    setTimeout(function () {
+      if (document.activeElement === el && el.value === typedNothing) {
+        try { el.setSelectionRange(0, el.value.length); } catch (err) {}
+      }
+    }, 0);
+  });
+
+  app.addEventListener("focusout", function (e) {
+    const el = e.target;
+    if (!el.matches || (!el.matches("[data-bind]") && !el.matches("[data-gbind]") && !el.matches("[data-lbind]"))) return;
+    applyBind(el);
+    normalizeField(el);
+    refreshLive();
+    persist();
+    if (state.view === "future") {
+      const b = el.getAttribute("data-bind") || "";
+      if (b.indexOf("nw-") === 0 || b.indexOf("extrainv-") === 0) {
+        renderKeeping(b.indexOf("extrainv-") === 0 ? "#proj-h" : "#assets-h");
+      } else if (b.indexOf("lbal-") === 0 || b.indexOf("lapr-") === 0 || b.indexOf("lmin-") === 0 || b.indexOf("extradebt-") === 0) {
+        renderKeeping("#loans-h");
+      }
+    } else if (state.view === "together") {
+      const b = el.getAttribute("data-bind") || "";
+      if (b.indexOf("qcap-") === 0) renderKeeping("#qs-h");
+    }
+    if (redrawAfterEdit) {
+      redrawAfterEdit = false;
+      setTimeout(function () {
+        const a = document.activeElement;
+        if (a && app.contains(a) && a.matches("input[data-bind]")) { redrawAfterEdit = true; return; }
+        render();
+      }, 300);
+    }
+  });
+
+  app.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.isComposing) return;
+    const el = e.target;
+    if (!el.matches || !el.matches("input[data-bind]")) return;
+    e.preventDefault();
+    const bind = el.getAttribute("data-bind");
+    if (bind.indexOf("name-") === 0) {
+      const next = app.querySelector('[data-bind="amt-' + bind.slice(5) + '"]');
+      if (next) { next.focus(); return; }
+    } else if (bind.indexOf("inc-") === 0) {
+      const pid = bind.split("-")[1];
+      const i = INCOME_FIELDS.indexOf(bind.split("-").slice(2).join("-"));
+      const next = i >= 0 && i < INCOME_FIELDS.length - 1 ? app.querySelector('[data-bind="inc-' + pid + "-" + INCOME_FIELDS[i + 1] + '"]') : null;
+      if (next) { next.focus(); return; }
+    }
+    el.blur();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && state.openId) {
+      const a = document.activeElement;
+      if (a && app.contains(a) && a.closest('[data-row="' + state.openId + '"]')) {
+        e.preventDefault();
+        if (a.matches("input")) a.blur();
+        toggleItem(state.openId, true);
+      }
+      return;
+    }
+    if ((e.key === "z" || e.key === "Z") && (e.metaKey || e.ctrlKey) && !e.shiftKey && toastSnap) {
+      const a = document.activeElement;
+      if (a && (a.tagName === "INPUT" || a.tagName === "SELECT")) return;
+      e.preventDefault();
+      undo();
+    }
+  });
+
+  let redrawAfterEdit = false;
+  function adopt(got) {
+    state.people = got.people;
+    state.items = got.items;
+    state.future = got.future;
+    state.settings = got.settings;
+    if (state.openId && !findItem(state.openId)) state.openId = null;
+    dropUndo();
+  }
+  window.addEventListener("storage", function (e) {
+    if (e.key === BACKUP_KEY) { updateSaveNote(); return; }
+    if (e.key === THEME_KEY) { state.theme = getTheme(); applyTheme(state.theme); render(); return; }
+    if (state.sandbox || e.key !== KEY || !e.newValue || e.newValue === lastSavedJson) return;
+    let got = null;
+    try { got = fromStored(JSON.parse(e.newValue)); } catch (err) { got = null; }
+    if (!got) return;
+    lastSavedJson = e.newValue;
+    const a = document.activeElement;
+    const typingHere = a && app.contains(a) && a.matches("input[data-bind]") && document.hasFocus();
+    adopt(got);
+    if (typingHere) { applyBind(a); persist(); refreshLive(); redrawAfterEdit = true; return; }
+    render();
+  });
+
+  persist();
+  render();
+})();
+</script>
+</body>
+</html>
